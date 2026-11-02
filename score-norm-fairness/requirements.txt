@@ -1,0 +1,12 @@
+numpy
+scipy
+pandas
+scikit-learn
+scikit-image
+matplotlib
+h5py
+tqdm
+dask[dataframe]
+opencv-python
+torch
+torchvision
