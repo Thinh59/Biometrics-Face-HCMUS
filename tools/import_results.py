@@ -9,7 +9,8 @@ Quy tắc (không đẩy dữ liệu sinh trắc, trọng số hay file điểm 
   * chỉ nhận .json .csv .xlsx .txt .md .log, và .png/.pdf có tên là biểu đồ (roc, det, cmc, fig, alpha...);
   * bỏ mọi ảnh khuôn mặt (demo_cases.png, .jpg), trọng số (.pt), đặc trưng (.npy/.npz), file nén;
   * bỏ file điểm của ScoreNorm (*_raw.csv, *_normed.csv) và thư mục dữ liệu (data/, output/, code/...);
-  * file > 5 MB bị bỏ, riêng file log chỉ giữ 3000 dòng cuối.
+  * file > 5 MB bị bỏ, riêng file log chỉ giữ 3000 dòng cuối và alpha_*.csv được lấy mẫu đều
+    (tên file thêm .sampled_everyN).
 
 Thư mục đích:
   SNxx           -> results/scorenorm/SNxx/
@@ -51,7 +52,7 @@ def keep(path, nb):
         return (True, "") if FIG_NAME.search(name) else (False, "ảnh không phải biểu đồ")
     if ext not in OK_EXT:
         return False, f"đuôi {ext or '(không có)'} không nhận"
-    if os.path.getsize(path) > MAX and ext != ".log":
+    if os.path.getsize(path) > MAX and ext != ".log" and not name.startswith("alpha_"):
         return False, "lớn hơn 5 MB"
     return True, ""
 
@@ -63,6 +64,12 @@ def copy(src, dst, dry):
     if src.endswith(".log") and os.path.getsize(src) > MAX:
         lines = open(src, encoding="utf-8", errors="replace").readlines()[-3000:]
         open(dst, "w", encoding="utf-8").writelines(["# (chỉ giữ 3000 dòng cuối)\n"] + lines)
+    elif os.path.basename(src).startswith("alpha_") and os.path.getsize(src) > MAX:
+        # log α theo từng ảnh có thể rất lớn: giữ header + lấy mẫu đều các dòng cho vừa ~5 MB
+        lines = open(src, encoding="utf-8", errors="replace").readlines()
+        step = -(-os.path.getsize(src) // MAX)
+        root, ext = os.path.splitext(dst)
+        open(f"{root}.sampled_every{step}{ext}", "w", encoding="utf-8").writelines(lines[:1] + lines[1::step])
     else:
         shutil.copy2(src, dst)
 
