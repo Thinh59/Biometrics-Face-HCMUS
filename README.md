@@ -40,7 +40,7 @@ Kho mã tái lập thực nghiệm cho Seminar 2 và Đồ án cuối kỳ. Mộ
 │   ├── tools/                 mã nhóm: download, prepare, IQA threshold, runner, collect, bio_metrics,
 │   │                          demo, SurvFace, env_setup (offline), P1-P3
 │   └── notebooks/             PF00 dữ liệu → PF01 đánh giá checkpoint → PF02 train + eval → PF03 tổng hợp + P3
-│                              → PF04 demo → PF05 QMUL-SurvFace; PF90 gói offline; molab_PF_runner.py (marimo)
+│                              → PF04 demo → PF05 QMUL-SurvFace; PF90 gói offline; molab_PF_runner.py (marimo, dự phòng)
 ├── tools/                     import_results.py (đưa kết quả Kaggle/molab vào results/), check_restore.py
 ├── results/                   kết quả đã chạy: chỉ số liệu + biểu đồ (xem results/README.md)
 └── docs/RUN_PLAN.md           ai chạy notebook nào, ở đâu, attach gì, bao lâu
@@ -130,9 +130,9 @@ python petalface/tools/eval_pairs.py --pairs DATA/survface/pairs.csv --runs RUNS
 |---|---|---|---|
 | Phan Huỳnh Châu Thịnh | `petalface/tools/`: `patch_petalface.py`, `mx_compat.py`, `experiments.py`, `run_experiment.py`, `env_setup.py` | PF02, PF90, `molab_PF_runner.py` | `T1-PETAL-*`, `T1-FFT-*`, `T1-PETAL-ARC12M`, seed `IMP-P1b-SIGMOID-ARC` (Kaggle RTX) |
 | Nguyễn Trọng Hoà | `scorenorm/sn_extras/`: `metrics.py`, `fast.py`, `paper_numbers.py`, `patch_scorenorm.py` | SN01, SN02 | `T5-BRISQUE`, seed `T1-PETAL-ARC`, `T1-LORA-ARC` |
-| Nguyễn Gia Bảo | `scorenorm/sn_extras/core.py`, `petalface/tools/quality_score_norm.py`, `petalface/ours/` | SN04 (+ phần P3 trong PF03) | `OURS-PETAL-COS/ARC` (molab) |
-| Lại Nguyễn Hồng Thanh | `petalface/tools/`: `petal_ext.py`, `infer_lib.py`, `demo_verify.py` | PF04 | `IMP-*` (molab) |
-| Nguyễn Ngọc Như Quỳnh | `scorenorm/sn_extras/bio_plots.py`, `petalface/tools/`: `prepare_survface.py`, `eval_pairs.py` | SN00, SN03, SN05, PF05 | `T1-LORA-*`, `T3-*` (molab) |
+| Nguyễn Gia Bảo | `scorenorm/sn_extras/core.py`, `petalface/tools/quality_score_norm.py`, `petalface/ours/` | SN04 (+ phần P3 trong PF03) | `OURS-PETAL-COS/ARC` (Kaggle RTX) |
+| Lại Nguyễn Hồng Thanh | `petalface/tools/`: `petal_ext.py`, `infer_lib.py`, `demo_verify.py` | PF04 | `IMP-*` (Kaggle RTX) |
+| Nguyễn Ngọc Như Quỳnh | `scorenorm/sn_extras/bio_plots.py`, `petalface/tools/`: `prepare_survface.py`, `eval_pairs.py` | SN00, SN03, SN05, PF05 | `T1-LORA-*`, `T3-*` (Kaggle RTX) |
 | Phạm Thuý Quy | `petalface/tools/`: `prepare_tinyface.py`, `compute_iqa_threshold.py`, `download_assets.py`, `bio_metrics.py`, `collect_results.py` | PF00, PF01, PF03 | `T4-R*` |
 
 Chi tiết theo giai đoạn: [docs/RUN_PLAN.md](docs/RUN_PLAN.md). Mỗi thành viên commit bằng tài khoản GitHub của mình.

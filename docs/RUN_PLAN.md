@@ -34,7 +34,7 @@ Cập nhật 16/12. Code và notebook trong repo đã đủ cho toàn bộ kế 
 | **PF90** | **C6:** gói offline | Kaggle **T4**, session mới | Bật | – | `petalface-offline` | 20–40 ph |
 | PF01 | Đánh giá checkpoint có sẵn + **C5** (test tương đương) + **C2** | Kaggle T4 | Bật | `petalface-data` | `petalface-runs-quy-pf01` | 25–35 ph/run, ~3 h tổng |
 | PF02 | Train + eval theo `RUN_LIST` | T4×2 / RTX Pro 6000 | Bật, **hoặc tắt** nếu attach `petalface-offline` | `petalface-data` (+ `petalface-offline`) | `petalface-runs-<tên>-<đợt>` | LoRA/PETALface ~1,5–2 h/run, Full-FT ~2–2,5 h/run trên T4×2. RTX: chưa đo |
-| `molab_PF_runner.py` | Như PF00 + PF02 + PF03 trong một notebook marimo | molab RTX Pro 6000 | Bật | – (tự tải) | file zip `runs/…` → tải lên Kaggle thành `petalface-runs-<tên>-molab` | lần đầu thêm ~30 ph chuẩn bị dữ liệu |
+| `molab_PF_runner.py` (**dự phòng**, chỉ dùng khi hết quota Kaggle) | Như PF00 + PF02 + PF03 trong một notebook marimo | molab RTX Pro 6000 | Bật | – (tự tải) | file zip `runs/…` → tải lên Kaggle thành `petalface-runs-<tên>-molab` | lần đầu thêm ~30 ph chuẩn bị dữ liệu |
 | PF03 | Gom kết quả, bảng so với paper, sheet SEEDS, ROC/DET/CMC, phân tích α, P3 | Kaggle T4 | Bật | `petalface-data` + **mọi** `petalface-runs-*` | `petalface-results` | ~1 h |
 | **PF04** | **C4:** demo enroll → verify (genuine, impostor, ca sai, 1:N, làm mờ) | Kaggle T4 (hoặc CPU với `LIVE=False`) | Bật | `petalface-data`, runs có `T1-PETAL-ARC` và `T1-PRE-ARC` | – (lấy hình cho video) | ~10 ph |
 | **PF05** | Cross-dataset QMUL-SurvFace (thay BRIAR/IJB-S) | Kaggle T4 | Bật (lần đầu) | `petalface-data`, các runs (+ `survface-pairs` từ lần 2) | `survface-pairs` (lần đầu) | ~30 ph chuẩn bị + 3–6 ph/model |
@@ -69,7 +69,7 @@ Bảng file của từng người: README mục 7 (chi tiết trong `docs/restor
 |---|---|---|
 | Như Quỳnh | SN00 → `scorenorm-data`, share cả nhóm | có `protocol/` + `embedding/` |
 | Thuý Quy | PF00 → `petalface-data`, share | `tinyface_stats.json`: 2570 lớp / 7804 ảnh; smoke test 1 epoch chạy hết |
-| Châu Thịnh | PF90 → `petalface-offline`; mở PF02 trên **Kaggle RTX** (Internet tắt) chạy `T1-PETAL-COS` với `EXTRA="--epochs 1"`; mở `molab_PF_runner.py` chạy `T1-PETAL-COS` 1 epoch | `env_setup` không cảnh báo sm_120. **Ghi thời gian/epoch thật** của RTX và molab vào mục 2 |
+| Châu Thịnh | PF90 → `petalface-offline`; mở PF02 trên **Kaggle RTX** (Internet tắt) chạy `T1-PETAL-COS` với `EXTRA="--epochs 1"`. **Mọi run PETALface (trừ `T4-R*`) chạy trên Kaggle RTX offline**, nên bước này phải xong trước 21/12. PF90 chỉ chạy sau khi đủ 38/38 file (gói chứa bản chụp code); code đổi thì build lại PF90 | `env_setup` không cảnh báo sm_120. **Ghi thời gian/epoch thật** của RTX và molab vào mục 2 |
 | Gia Bảo | Chạy `python petalface/ours/test_equivalence.py` trên máy mình (CPU, 1 phút); đọc `petal_ours.py` để viết phần đối chiếu | in ra `OK: … numerically equivalent` |
 
 ### Giai đoạn 1 (19–21/12): mốc kiểm tra
@@ -85,8 +85,8 @@ Bảng file của từng người: README mục 7 (chi tiết trong `docs/restor
 | Người | Nền tảng | `RUN_LIST` / notebook |
 |---|---|---|
 | Châu Thịnh | Kaggle RTX offline | `T1-PETAL-COS`, `T1-PETAL-ARC`, `T1-FFT-COS`, `T1-FFT-ARC` |
-| Như Quỳnh | molab | `T1-LORA-COS`, `T1-LORA-ARC`, `T3-ATT-FEAT` |
-| Hồng Thanh | molab | `IMP-P1a-UNIT`, `IMP-P1b-SIGMOID` |
+| Như Quỳnh | Kaggle RTX offline | `T1-LORA-COS`, `T1-LORA-ARC`, `T3-ATT-FEAT` |
+| Hồng Thanh | Kaggle RTX offline | `IMP-P1a-UNIT`, `IMP-P1b-SIGMOID` |
 | Trọng Hoà | Kaggle CPU | SN02 |
 | Gia Bảo | Kaggle CPU | SN04 |
 | Như Quỳnh | Kaggle CPU | SN05 (sau SN01 + SN02) |
@@ -98,9 +98,9 @@ Bảng file của từng người: README mục 7 (chi tiết trong `docs/restor
 | Trọng Hoà | Kaggle RTX offline | `T1-PETAL-ARC@7`, `T1-PETAL-ARC@42`, `T1-LORA-ARC@7`, `T1-LORA-ARC@42`, `T5-BRISQUE` |
 | Châu Thịnh | Kaggle RTX offline | `T1-PETAL-ARC12M`, `IMP-P1b-SIGMOID-ARC@7`, `IMP-P1b-SIGMOID-ARC@42` |
 | Thuý Quy | Kaggle T4×2 / RTX | `T4-R2`, `T4-R16`, `T4-R64` (+ `R4`, `R32`, `R128` nếu còn quota) |
-| Như Quỳnh | molab | `T3-ATT-MLP-FEAT`, `T3-ATT-MLP-PROJ-FEAT`, `T3-ATT-MLP-PROJ-RED-FEAT` |
-| Hồng Thanh | molab | `IMP-P1c-CLIP`, `IMP-P1b-SIGMOID-ARC`, `IMP-LR-4e-5`, `IMP-P2-MEDIAN`; sau đó **PF04** (demo cho video) |
-| Gia Bảo | molab | `OURS-PETAL-COS`, `OURS-PETAL-ARC`; P3 trong PF03 (gửi Thuý Quy cấu hình) |
+| Như Quỳnh | Kaggle RTX offline | `T3-ATT-MLP-FEAT`, `T3-ATT-MLP-PROJ-FEAT`, `T3-ATT-MLP-PROJ-RED-FEAT` |
+| Hồng Thanh | Kaggle RTX offline | `IMP-P1c-CLIP`, `IMP-P1b-SIGMOID-ARC`, `IMP-LR-4e-5`, `IMP-P2-MEDIAN`; sau đó **PF04** (demo cho video) |
+| Gia Bảo | Kaggle RTX offline | `OURS-PETAL-COS`, `OURS-PETAL-ARC`; P3 trong PF03 (gửi Thuý Quy cấu hình) |
 | Như Quỳnh | Kaggle T4 | **PF05** QMUL-SurvFace (sau khi có `T1-PETAL-*`, `T1-LORA-*`) |
 | Thuý Quy | Kaggle T4 | **PF03** gom mọi kết quả (chạy lại mỗi khi có run mới) |
 
