@@ -17,9 +17,10 @@ Kho mã tái lập thực nghiệm cho Seminar 2 và Đồ án cuối kỳ. Mộ
 | Đường dẫn | Nguồn |
 |---|---|
 | `scorenorm/score-norm-fairness/` | Mã gốc của tác giả (giữ nguyên `License`) |
-| `scorenorm/sn_extras/` | Nhóm viết: vá lỗi repo gốc, chế độ chạy nhanh, FSN, protocol cân bằng, cải tiến I1–I3 |
+| `scorenorm/sn_extras/` | Nhóm viết: vá lỗi repo gốc, chế độ chạy nhanh, FSN, protocol cân bằng, cải tiến I1–I3, EER/DET theo nhóm với ngưỡng chọn trên nửa dev (`bio_plots.py`) |
 | `petalface/PETALface/` | Mã gốc của tác giả (giữ nguyên `LICENSE`); nhóm chỉ sửa qua `tools/patch_petalface.py`, các dòng sửa có nhãn `[patched-for-kaggle]` |
-| `petalface/tools/` | Nhóm viết: tải dữ liệu, chuẩn bị TinyFace, ngưỡng IQA, runner thực nghiệm, gom kết quả, cải tiến P1–P3 |
+| `petalface/tools/` | Nhóm viết: tải dữ liệu, chuẩn bị TinyFace, ngưỡng IQA, runner thực nghiệm (nhiều seed), gom kết quả, độ đo sinh trắc (`bio_metrics.py`), demo (`demo_verify.py`), đánh giá chéo QMUL-SurvFace, môi trường offline (`env_setup.py`), cải tiến P1–P3 |
+| `petalface/ours/` | Nhóm tự cài đặt lại lõi PETALface (twin-LoRA trộn theo α, α từ IQA) + kiểm tra tương đương số với mã gốc |
 | `*/notebooks/` | Nhóm viết: notebook chạy trên Kaggle / Colab / molab |
 
 ## 2. Cấu trúc thư mục
@@ -32,34 +33,48 @@ Kho mã tái lập thực nghiệm cho Seminar 2 và Đồ án cuối kỳ. Mộ
 │   ├── score-norm-fairness/   mã gốc (upstream)
 │   ├── sn_extras/             mã nhóm: patch, metrics, FSN, balanced, I1-I3
 │   └── notebooks/             SN00 tải dữ liệu → SN01 Bảng 3, 4 → SN02 balanced + FSN → SN03 hình → SN04 cải tiến
-└── petalface/
-    ├── PETALface/             mã gốc (upstream)
-    ├── tools/                 mã nhóm: download, prepare, IQA threshold, runner, collect, P1-P3
-    └── notebooks/             PF00 dữ liệu → PF01 đánh giá checkpoint → PF02 train + eval → PF03 tổng hợp + P3
+│                              → SN05 EER / DET theo nhóm, ngưỡng chọn trên tập riêng
+├── petalface/
+│   ├── PETALface/             mã gốc (upstream)
+│   ├── ours/                  mã nhóm tự cài đặt lõi PETALface + test_equivalence.py
+│   ├── tools/                 mã nhóm: download, prepare, IQA threshold, runner, collect, bio_metrics,
+│   │                          demo, SurvFace, env_setup (offline), P1-P3
+│   └── notebooks/             PF00 dữ liệu → PF01 đánh giá checkpoint → PF02 train + eval → PF03 tổng hợp + P3
+│                              → PF04 demo → PF05 QMUL-SurvFace; PF90 gói offline; molab_PF_runner.py (marimo)
+└── docs/RUN_PLAN.md           ai chạy notebook nào, ở đâu, attach gì, bao lâu
 ```
 
 ## 3. Cài đặt
 
 - Python 3.10 hoặc 3.11.
 - `pip install -r requirements.txt`
-- Trên Kaggle/Colab, torch, torchvision, timm đã có sẵn; notebook chỉ cài thêm `pyiqa gdown huggingface_hub`.
-- GPU RTX Pro 6000 (Blackwell) cần PyTorch ≥ 2.7 bản CUDA 12.8.
+- Trên Kaggle/Colab, torch, torchvision, timm đã có sẵn. Notebook gọi `petalface/tools/env_setup.py`: cài `pyiqa gdown huggingface_hub` (online), hoặc cài từ gói offline `petalface-offline` (Kaggle RTX Pro 6000, Internet tắt; tạo bằng `PF90_build_offline_bundle.ipynb`).
+- GPU RTX Pro 6000 (Blackwell, sm_120) cần PyTorch ≥ 2.7 bản CUDA 12.8; `env_setup` tự kiểm tra và cài bản cu128 nếu cần.
 - Trước khi chạy PETALface, notebook tự gọi `python petalface/tools/patch_petalface.py` để vá repo gốc (bỏ phụ thuộc mxnet, sửa alias numpy, nạp pretrained cho Full-FT). Patch chạy lại nhiều lần không sao.
 
 ## 4. Tải và chuẩn bị dữ liệu
 
 Kho này **không** chứa dữ liệu sinh trắc, đặc trưng hay trọng số mô hình. Mọi thứ được tải từ nguồn công khai:
 
-| Bài | Dữ liệu | Nguồn | Lệnh / notebook |
-|---|---|---|---|
-| ScoreNorm | Protocol VGGFace2 / RFW + đặc trưng E1–E5 trích sẵn | Seafile UZH của tác giả | `scorenorm/notebooks/SN00_setup_download.ipynb` |
-| PETALface | TinyFace (169.403 ảnh LR, 5.139 danh tính; tập train 2.570 danh tính / 7.804 ảnh) | Google Drive chính thức | `python petalface/tools/download_assets.py --data_root DATA --weights WEIGHTS` |
-| PETALface | 6 tập HQ `.bin`: LFW, CFP-FP, CFP-FF, CPLFW, AgeDB-30, CALFW | Link trong README PETALface | như trên |
-| PETALface | Checkpoint Swin-B WebFace4M/12M | https://huggingface.co/kartiknarayan/PETALface | như trên |
+| Bài | Dữ liệu | Nguồn | Giấy phép / điều kiện | Lệnh / notebook |
+|---|---|---|---|---|
+| ScoreNorm | Protocol VGGFace2 / RFW + cohort BUPT | https://seafile.ifi.uzh.ch/f/c1623c5b26004f56b5ba/ | theo repo tác giả | `SN00_setup_download.ipynb` |
+| ScoreNorm | Đặc trưng E1–E5 trích sẵn | https://seafile.ifi.uzh.ch/d/46473c78a796425a8022/ | theo repo tác giả | như trên |
+| PETALface | TinyFace (169.403 ảnh LR, 5.139 danh tính; train 2.570 danh tính / 7.804 ảnh) | https://qmul-tinyface.github.io/ (Google Drive `1xTZc7lNmWN33ECO2AKH6FycGdiqIK7W0`) | nghiên cứu | `tools/download_assets.py`, `PF00` |
+| PETALface | 6 tập HQ `.bin`: LFW, CFP-FP, CFP-FF, CPLFW, AgeDB-30, CALFW | Google Drive, link trong README PETALface (`tools/download_assets.py`) | theo từng bộ | như trên |
+| PETALface | Checkpoint Swin-B WebFace4M/12M, bản fine-tune TinyFace và BRIAR | https://huggingface.co/kartiknarayan/PETALface | MIT | như trên |
+| **Thay thế** | **QMUL-SurvFace**: 463.507 ảnh / 15.573 danh tính, ảnh camera giám sát thật (~24×20 px), giao thức xác minh 1:1 | https://qmul-survface.github.io/ (Google Drive `13ch6BPaexlKt8gXB_I8aX7p1G3yPm2Bl`, 389 MB) | **chỉ dùng cho nghiên cứu**; dataset Kaggle phải private | `tools/prepare_survface.py`, `PF05` |
 
-Sau đó: `python petalface/tools/prepare_tinyface.py` (align + chia train/gallery/probe) và `python petalface/tools/compute_iqa_threshold.py` (ngưỡng t = μ + σ). Notebook `PF00_setup_data.ipynb` chạy đủ chuỗi này và lưu `data/` thành Kaggle Dataset để các thành viên dùng chung.
+**Dữ liệu thay thế cho phần ảnh giám sát.** Bảng 2, 6 của PETALface dùng BRIAR (IARPA) và IJB-S (NIST). Hai bộ này không công khai và không xin kịp trước hạn nộp. Nhóm dùng **QMUL-SurvFace** (Z. Cheng, X. Zhu, S. Gong, "Surveillance Face Recognition Challenge," arXiv:1804.09691, 2018) làm đánh giá chéo bộ dữ liệu:
+- báo cáo theo giao thức của SurvFace: TAR@FAR = 30%, 10%, 1%, 0,1%, AUC, cộng thêm EER;
+- đo FMR/FNMR khi dùng lại ngưỡng đã chọn trên TinyFace;
+- so sánh mô hình pretrained, mô hình fine-tune và các cải tiến của nhóm với 2 checkpoint tác giả fine-tune trên BRIAR (`XD-BRIAR-*`).
 
-**Máy không có Internet (Kaggle RTX Pro 6000):** tải kho này (zip) và dataset `petalface-data`, wheel `pyiqa` lên Kaggle Datasets rồi attach; notebook tự nhận mã ở `/kaggle/input/*/petalface/`.
+Kết quả này **không thay thế** số của Bảng 2, 6 và được ghi rõ là sai khác so với bài báo. IJB-B/C (NIST, phải gửi đơn xin) chỉ được nêu trong phần hạn chế.
+
+Chuẩn bị: `python petalface/tools/prepare_tinyface.py` (align + chia train/gallery/probe) và `python petalface/tools/compute_iqa_threshold.py` (ngưỡng t = μ + σ). Notebook `PF00_setup_data.ipynb` chạy đủ chuỗi này và lưu `data/` thành Kaggle Dataset để cả nhóm dùng chung.
+
+**Máy không có Internet (Kaggle RTX Pro 6000):** attach `petalface-offline` (tạo bằng PF90: wheel, torch cu128, cache pyiqa, checkpoint, code) và `petalface-data`. Notebook tự nhận code trong `/kaggle/input`. Chi tiết dataset nào attach vào notebook nào: [docs/RUN_PLAN.md](docs/RUN_PLAN.md).
 
 ## 5. Lệnh chạy
 
@@ -71,29 +86,51 @@ python -m sn_extras.fast -s train test -m M1.1 M3 -e E3 -n race -d vgg2 -p short
 # PETALface (GPU): mỗi run ứng với 1 dòng bảng của bài báo (danh sách trong petalface/tools/experiments.py)
 python petalface/tools/run_experiment.py --run T1-PETAL-ARC \
        --data_root DATA --weights WEIGHTS --out RUNS --ngpu 2
-python petalface/tools/collect_results.py --runs RUNS        # bảng nhóm vs bài báo vs chênh lệch
+python petalface/tools/run_experiment.py --run T1-PETAL-ARC --seed 7 ...   # lặp lại với seed khác -> runs/T1-PETAL-ARC-s7
+python petalface/tools/collect_results.py --runs RUNS        # bảng nhóm vs bài báo vs chênh lệch + sheet SEEDS (mean ± std)
+python petalface/tools/bio_metrics.py --runs RUNS --data_root DATA   # EER, TAR@FAR, FMR/FNMR tại ngưỡng chọn trên nửa dev, ROC/DET/CMC
+
+# Kiểm tra cài đặt của nhóm (CPU, ~1 phút): cùng trọng số -> cùng embedding với mã gốc
+python petalface/ours/test_equivalence.py
+PETAL_IMPL=ours python petalface/tools/run_experiment.py --run OURS-PETAL-ARC ...   # train bằng mã của nhóm
+
+# Demo enroll -> verify (genuine, impostor, ca sai, 1:N; ảnh làm mờ)
+python petalface/tools/demo_verify.py --run_dir RUNS/T1-PETAL-ARC --compare_run RUNS/T1-PRE-ARC \
+       --weights WEIGHTS --data_root DATA --out RUNS/demo
+
+# Đánh giá chéo QMUL-SurvFace
+python petalface/tools/prepare_survface.py --download --out DATA/survface
+python petalface/tools/eval_pairs.py --pairs DATA/survface/pairs.csv --runs RUNS --weights WEIGHTS \
+       --data_root DATA --run_names T1-PRE-ARC T1-PETAL-ARC XD-BRIAR-COS4M
 ```
 
-Random seed: PETALface dùng `seed=19` như script gốc (`petalface/tools/experiments.py`); protocol cân bằng của ScoreNorm dùng 5 seed `0..4`.
+**Ngưỡng quyết định** luôn được chọn trên một tập riêng, không trùng danh tính với tập báo cáo:
+- TinyFace: danh tính nhãn chẵn là dev, nhãn lẻ là test.
+- 6 tập HQ: fold 1–5 là dev, fold 6–10 là test.
+- ScoreNorm (SN05): chủ thể chia đôi theo hash, chạy 3 cách chia.
+
+**Random seed:**
+- PETALface dùng `seed=19` như script gốc. Các dòng chính chạy thêm seed 7 và 42 (`--seed`).
+- Protocol cân bằng của ScoreNorm dùng 5 seed `0..4`.
 
 ## 6. Trạng thái hiện tại và việc còn lại
 
 - [x] Gộp hai kho cũ (`FaceScoreNorm-hcmus`, `FacePetal-hcmus`) thành kho này, giữ lịch sử commit.
 - [x] Vá mã gốc để chạy được trên Kaggle (Python 3.11, không mxnet).
+- [x] Độ đo xác thực (EER, TAR@FAR, ROC/DET, ngưỡng chọn trên tập riêng), CMC, nhiều seed (mean ± std), DET theo nhóm nhân khẩu học, demo enrollment/verification, tự cài đặt lõi PETALface, gói offline, đánh giá chéo QMUL-SurvFace. Đã kiểm tra trên CPU với dữ liệu giả lập, chưa chạy trên GPU.
 - [ ] Chạy SN00 và PF00, chia sẻ dataset cho cả nhóm.
 - [ ] Kiểm tra pipeline bằng checkpoint tác giả (PF01) trước khi huấn luyện.
-- [ ] Tái lập Bảng 3, 4 (ScoreNorm) và Bảng 1, 3, 4, 5 (PETALface); chạy cải tiến.
-- [ ] Bổ sung độ đo xác thực (EER, TAR@FAR, ROC/DET), CMC, nhiều seed, demo enrollment/verification.
+- [ ] Tái lập Bảng 3, 4 (ScoreNorm) và Bảng 1, 3, 4, 5 (PETALface); chạy cải tiến; QMUL-SurvFace.
 
 ## 7. Phân công thành viên
 
 | Thành viên | Phụ trách chính |
 |---|---|
-| Phan Huỳnh Châu Thịnh | (cập nhật) |
-| Nguyễn Trọng Hoà | (cập nhật) |
-| Nguyễn Gia Bảo | (cập nhật) |
-| Lại Nguyễn Hồng Thanh | (cập nhật) |
-| Nguyễn Ngọc Như Quỳnh | (cập nhật) |
-| Phạm Thuý Quy | (cập nhật) |
+| Phan Huỳnh Châu Thịnh | Gói offline (PF90), seed; run `T1-PETAL-*`, `T1-FFT-*`, `T1-PETAL-ARC12M` (Kaggle RTX) |
+| Nguyễn Trọng Hoà | SN01, SN02; `T5-BRISQUE`, các seed của `T1-PETAL-ARC` / `T1-LORA-ARC` |
+| Nguyễn Gia Bảo | Tự cài đặt PETALface (`petalface/ours/`), SN04, P3, QMUL-SurvFace (PF05) |
+| Lại Nguyễn Hồng Thanh | Demo (PF04), phân tích α, các run cải tiến `IMP-*` (molab) |
+| Nguyễn Ngọc Như Quỳnh | SN00, SN03, SN05 (DET theo nhóm); `T1-LORA-*`, `T3-*` (molab) |
+| Phạm Thuý Quy | PF00, PF01 (mốc kiểm tra), độ đo sinh trắc, `T4-R*`, PF03 (tổng hợp) |
 
-Mỗi thành viên commit bằng tài khoản GitHub của mình.
+Chi tiết theo giai đoạn: [docs/RUN_PLAN.md](docs/RUN_PLAN.md). Mỗi thành viên commit bằng tài khoản GitHub của mình.
