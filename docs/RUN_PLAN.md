@@ -112,4 +112,4 @@ Notebook tự tải từ các nguồn này. Nhóm không lưu sẵn bản sao n�
 | Checkpoint Swin-B | PETALface | https://huggingface.co/kartiknarayan/PETALface | MIT |
 | **QMUL-SurvFace** | thay BRIAR / IJB-S | https://qmul-survface.github.io/ (Google Drive id `13ch6BPaexlKt8gXB_I8aX7p1G3yPm2Bl`) | **chỉ dùng cho nghiên cứu**, bản quyền ảnh thuộc chủ sở hữu |
 
-Không xin được trước 17/01: BRIAR (IARPA), IJB-S. IJB-B/C (NIST) phải gửi đơn và chờ vài tuần, nên chỉ ghi vào phần hạn chế.
+Không xin được trước 17/01: BRIAR (IARPA), IJB-S. IJB-B/C: NIST đã ngừng phát hành IJB-A/B/C từ 14/03/2023, không còn đường xin chính thức. Chỉ ghi vào phần hạn chế.

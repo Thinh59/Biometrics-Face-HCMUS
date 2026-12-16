@@ -70,7 +70,7 @@ Kho này **không** chứa dữ liệu sinh trắc, đặc trưng hay trọng s�
 - đo FMR/FNMR khi dùng lại ngưỡng đã chọn trên TinyFace;
 - so sánh mô hình pretrained, mô hình fine-tune và các cải tiến của nhóm với 2 checkpoint tác giả fine-tune trên BRIAR (`XD-BRIAR-*`).
 
-Kết quả này **không thay thế** số của Bảng 2, 6 và được ghi rõ là sai khác so với bài báo. IJB-B/C (NIST, phải gửi đơn xin) chỉ được nêu trong phần hạn chế.
+Kết quả này **không thay thế** số của Bảng 2, 6 và được ghi rõ là sai khác so với bài báo. IJB-B/C: NIST đã ngừng phát hành cả IJB-A/B/C từ 14/03/2023 (https://www.nist.gov/programs-projects/face-challenges), nên không xin được nữa. Cột IJB-B/C của Bảng 1 được nêu trong phần hạn chế.
 
 Chuẩn bị: `python petalface/tools/prepare_tinyface.py` (align + chia train/gallery/probe) và `python petalface/tools/compute_iqa_threshold.py` (ngưỡng t = μ + σ). Notebook `PF00_setup_data.ipynb` chạy đủ chuỗi này và lưu `data/` thành Kaggle Dataset để cả nhóm dùng chung.
 
