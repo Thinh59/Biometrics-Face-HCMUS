@@ -1,0 +1,45 @@
+# OS / Python
+.DS_Store
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets: never commit tokens / API keys
+.env
+*.token
+*token*.txt
+*Toekn*
+kaggle.json
+wandb/
+
+# Biometric data, features, weights, run outputs (download via README instead)
+data/
+datasets/
+weights/
+checkpoints/
+runs/
+output/
+embedding/
+protocol/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.onnx
+*.bin
+*.rec
+*.idx
+*.npy
+*.npz
+*.h5
+*.hdf5
+*.zip
+*.tar
+*.tar.gz
+*.jpg
+*.jpeg
+!**/docs/static/images/*
+# Papers (link to arXiv instead)
+*.pdf
