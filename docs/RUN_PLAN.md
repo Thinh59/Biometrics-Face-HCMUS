@@ -60,7 +60,7 @@ Tổng cộng khoảng 32 run train. Ước tính 55–65 giờ GPU T4×2, chia 
 
 ### Bước chuẩn bị (16–17/12): mỗi người đưa phần mã của mình lên repo
 
-Bảng file của từng người: README mục 7 (chi tiết trong `docs/restore_check.json`). Mỗi người `git pull`, mở từng file của mình, chọn toàn bộ (notebook: từng code cell) và bấm Cmd+/ (Ctrl+/), chạy `python tools/check_restore.py --who "<tên>"` đến khi báo khớp hết, rồi commit + push bằng tài khoản của mình. **Chưa ai chạy notebook trước khi cả 6 người push xong**: notebook lấy code từ GitHub nên một file còn comment là hỏng cả notebook. Châu Thịnh chạy `python tools/check_restore.py` (toàn repo) để xác nhận 38/38.
+Bảng file của từng người: README mục 7. Mỗi người bỏ comment và commit từng file sau khi đọc hiểu, chạy `python tools/check_restore.py --who "<tên>"` để kiểm tra. Một notebook chỉ chạy được khi các file nó dùng đã được commit và Châu Thịnh đã cập nhật dataset `nhom05-code`; thứ tự theo các giai đoạn bên dưới.
 
 **Sau mỗi lần chạy:** tải output về, chạy `python tools/import_results.py <file.zip> --nb <notebook> --who "<tên>"` rồi push thư mục `results/` (xem `results/README.md`).
 
@@ -71,7 +71,7 @@ Bảng file của từng người: README mục 7 (chi tiết trong `docs/restor
 | Châu Thịnh | Dataset `nhom05-code` (Download ZIP repo → upload) | add vào notebook, cell 1 in `code from offline dataset` |
 | Gia Bảo | SN00 → `scorenorm-data`, share cả nhóm | có `protocol/` + `embedding/` |
 | Châu Thịnh | PF00 → `petalface-data`, share | `tinyface_stats.json`: 2570 lớp / 7804 ảnh; smoke test 1 epoch chạy hết |
-| Châu Thịnh | PF90 → `petalface-offline`; mở PF02 trên **Kaggle RTX** (Internet tắt) chạy `T1-PETAL-COS` với `EXTRA="--epochs 1"`. **Mọi run PETALface (trừ `T4-R*`) chạy trên Kaggle RTX offline**, nên bước này phải xong trước 21/12. PF90 chỉ chạy sau khi đủ 38/38 file (gói chứa bản chụp code); code đổi thì build lại PF90 | `env_setup` không cảnh báo sm_120. **Ghi thời gian/epoch thật** của RTX vào mục 2 |
+| Châu Thịnh | PF90 → `petalface-offline`; mở PF02 trên **Kaggle RTX** (Internet tắt) chạy `T1-PETAL-COS` với `EXTRA="--epochs 1"`. **Mọi run PETALface (trừ `T4-R*`) chạy trên Kaggle RTX offline**, nên bước này phải xong trước 21/12. code lấy từ `nhom05-code` nên không cần build lại PF90 khi code đổi | `env_setup` không cảnh báo sm_120. **Ghi thời gian/epoch thật** của RTX vào mục 2 |
 | Gia Bảo | Chạy `python petalface/ours/test_equivalence.py` trên máy mình (CPU, 1 phút); đọc `petal_ours.py` để viết phần đối chiếu | in ra `OK: … numerically equivalent` |
 
 ### Giai đoạn 1 (19–21/12): mốc kiểm tra
