@@ -150,10 +150,11 @@ _official_get_model = get_model
 
 def get_model(name, **kwargs):
     _r, _scale, _use = kwargs.get("r", 4), kwargs.get("scale", 1), kwargs.get("use_lora", False)
-    model = _official_get_model(name, **kwargs)
     try:
         import petal_ext
-        model = petal_ext.apply_lora_placement(model, name, r=_r, scale=_scale, use_lora=_use)
     except ImportError:
-        pass
-    return model
+        return _official_get_model(name, **kwargs)
+    model = petal_ext.build_model(_official_get_model, name, kwargs) if hasattr(petal_ext, "build_model") else None
+    if model is None:  # [patched-for-kaggle] v2: PETAL_IMPL=ours
+        model = _official_get_model(name, **kwargs)
+    return petal_ext.apply_lora_placement(model, name, r=_r, scale=_scale, use_lora=_use)

@@ -9,6 +9,9 @@ Run one PETALface experiment end-to-end (train -> TinyFace eval -> HQ eval -> me
   (keep the SAME number of GPUs between sessions, the checkpoint is per rank)
 * effective batch = 64 as in the paper (8 GPUs x 8). Default: batch_per_gpu * n_gpu * grad_acc = 64
 * --stage train / eval / all, --dry_run prints the commands only
+* --seed N   repeat a training run with another seed -> folder <RUN>-s<N> (the default seed 19 keeps <RUN>)
+* after evaluation: HQ pair scores (hq_scores.npz) + bio_metrics.json (EER, TAR@FAR, threshold chosen on a
+  separate dev half, CMC) are written next to metrics.json (tools/bio_metrics.py)
 """
 import argparse
 import glob
@@ -74,11 +77,19 @@ def main():
     ap.add_argument("--skip_hq", action="store_true")
     ap.add_argument("--cleanup", action="store_true", help="delete checkpoint_gpu_*.pt / model.pt after eval")
     ap.add_argument("--dry_run", action="store_true")
+    ap.add_argument("--seed", type=int, default=None, help="override the training seed (C1, >= 3 seeds)")
+    ap.add_argument("--far", type=float, default=1e-3, help="operating point FAR for the decision threshold")
     args = ap.parse_args()
 
-    cfg = R[args.run]
+    cfg = dict(R[args.run])
+    run_name = args.run
+    if args.seed is not None and args.seed != cfg.get("seed"):
+        if cfg["kind"] != "train":
+            sys.exit("--seed only makes sense for training runs")
+        cfg["seed"] = args.seed
+        run_name = f"{args.run}-s{args.seed}"
     repo = os.path.abspath(args.repo)
-    out_dir = os.path.join(os.path.abspath(args.out), args.run)
+    out_dir = os.path.join(os.path.abspath(args.out), run_name)
     os.makedirs(out_dir, exist_ok=True)
     log_path = os.path.join(out_dir, "run.log")
     ngpu = args.ngpu or n_gpus()
@@ -90,7 +101,7 @@ def main():
     env["PYTHONPATH"] = repo + os.pathsep + env.get("PYTHONPATH", "")
     if cfg.get("env", {}).get("PETAL_ALPHA_MODE") == "sigmoid" and sigma:
         env["PETAL_ALPHA_TAU"] = str(sigma)
-    json.dump({"run": args.run, "cfg": cfg, "threshold": thr, "sigma": sigma, "ngpu": ngpu},
+    json.dump({"run": run_name, "base_run": args.run, "cfg": cfg, "threshold": thr, "sigma": sigma, "ngpu": ngpu},
               open(os.path.join(out_dir, "config.json"), "w"), indent=2)
 
     # ------------------------------------------------------------------ train
@@ -130,15 +141,18 @@ def main():
         return
 
     # ------------------------------------------------------------------ eval
-    model_path = (os.path.join(out_dir, "model.pt") if cfg["kind"] == "train"
-                  else os.path.join(args.weights, cfg["pre"], "model.pt"))
+    model_path = eval_model_path(cfg, out_dir, args.weights, args.dry_run)
     results_dir = os.path.join(os.path.dirname(model_path), "results")
     common = ["--model_load_path", model_path, "--model_type", cfg["network"], "--image_size", "120"]
-    if cfg.get("lora"):
-        common += ["--use_lora", "--lora_rank", str(cfg["lora"])]
+    rank = cfg.get("lora")
+    if rank == "auto":
+        rank = 8 if args.dry_run else detect_lora_rank(model_path)
+        print(f"[runner] LoRA rank read from checkpoint: {rank}")
+    if rank:
+        common += ["--use_lora", "--lora_rank", str(rank)]
     iqa_args = ["--iqa", cfg["iqa"], "--threshold", str(thr)] if cfg.get("iqa") else []
     suffix = "_iqa" if cfg.get("iqa") else ""
-    metrics = {"run": args.run, "threshold": thr}
+    metrics = {"run": run_name, "base_run": args.run, "seed": cfg.get("seed"), "threshold": thr, "lora_rank": rank}
     if cfg.get("iqa"):
         env["PETAL_ALPHA_LOG"] = os.path.join(out_dir, "alpha_eval.csv")
 
@@ -154,6 +168,9 @@ def main():
                 shutil.copy(os.path.join(results_dir, f), os.path.join(out_dir, f))
 
     if not args.skip_hq:
+        env["PETAL_HQ_DUMP"] = out_dir
+        if os.path.exists(os.path.join(out_dir, "hq_scores.npz")):
+            os.remove(os.path.join(out_dir, "hq_scores.npz"))
         cmd = [sys.executable, f"validation_hq/validate_hq{suffix}.py",
                "--data_root", os.path.join(args.data_root, "HQ_val"), "--val_targets", ",".join(HQ_TARGETS),
                "--batch_size", str(args.eval_batch)] + common + iqa_args
@@ -165,12 +182,53 @@ def main():
 
     if not args.dry_run:
         metrics["paper"] = P.get(args.run)
+        try:  # C2: EER / TAR@FAR / dev-threshold / CMC; never lose metrics.json because of it
+            import bio_metrics
+            rep, _ = bio_metrics.process_run(out_dir, args.data_root, far_op=args.far)
+            metrics["bio"] = {"tinyface": rep.get("tinyface", {}).get("verification"),
+                              "hq_eer": {k: v["EER_%"] for k, v in rep.get("hq", {}).items()}}
+        except Exception as e:  # noqa: BLE001
+            print("[runner] bio_metrics failed:", repr(e))
         json.dump(metrics, open(os.path.join(out_dir, "metrics.json"), "w"), indent=2)
         print(json.dumps(metrics, indent=2))
         if args.cleanup and cfg["kind"] == "train":
             for f in glob.glob(os.path.join(out_dir, "checkpoint_gpu_*.pt")):
                 os.remove(f)
             _save_lora_only(model_path, os.path.join(out_dir, "lora_only.pt"))
+
+
+def eval_model_path(cfg, out_dir, weights, dry):
+    """Checkpoint to evaluate, placed so that the official scripts can write <dir>/results/ (weights may sit
+    in read-only /kaggle/input). Trained runs whose full model was removed are rebuilt from lora_only.pt."""
+    if cfg["kind"] == "train":
+        mp = os.path.join(out_dir, "model.pt")
+        lo = os.path.join(out_dir, "lora_only.pt")
+        if not os.path.exists(mp) and os.path.exists(lo) and not dry:
+            restore_model(os.path.join(weights, cfg["pre"], "model.pt"), lo, mp)
+            print("[runner] model.pt rebuilt from pretrained + lora_only.pt")
+        return mp
+    src = os.path.abspath(os.path.join(weights, cfg["pre"], "model.pt"))
+    link_dir = os.path.join(out_dir, "_ckpt")
+    os.makedirs(link_dir, exist_ok=True)
+    dst = os.path.join(link_dir, "model.pt")
+    if not dry and not os.path.exists(dst):
+        try:
+            os.symlink(src, dst)
+        except OSError:
+            shutil.copy(src, dst)
+    return dst
+
+
+def detect_lora_rank(model_path):
+    import torch
+    try:
+        sd = torch.load(model_path, map_location="cpu", mmap=True)
+    except TypeError:
+        sd = torch.load(model_path, map_location="cpu")
+    for k, v in sd.items():
+        if "trainable_lora_down" in k and k.endswith("weight"):
+            return int(v.shape[0])
+    return None
 
 
 def _save_lora_only(model_path, dst):

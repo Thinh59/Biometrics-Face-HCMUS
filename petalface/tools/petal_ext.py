@@ -16,6 +16,10 @@ IDENTICAL to the official code.
   PETAL_ALPHA_LOG    path of a csv file; if set, per-batch alpha / IQA statistics are appended
   PETAL_LORA_TARGETS comma list of extra LoRA placements for the *static* LoRA model
                      (network swin_256new): feature, mlp, proj, reduction  -> Table 3 ablation
+  PETAL_IMPL         official (default) | ours: network swin_256new_iqa is built by OUR re-implementation
+                     (ours/petal_ours.py, copied next to this file) instead of backbones/swin_models_iqa.py
+  PETAL_HQ_DUMP      directory; if set, validate_hq*.py saves the cosine score + label of every HQ pair to
+                     <dir>/hq_scores.npz (keys <set>_scores, <set>_labels) -> ROC / DET / EER (tools/bio_metrics.py)
 """
 import os
 
@@ -119,3 +123,41 @@ def count_params(model):
     total = sum(p.numel() for p in model.parameters())
     lora = sum(p.numel() for n, p in model.named_parameters() if "trainable_lora" in n)
     return total, lora
+
+
+# --------------------------------------------------------------------------- #
+# our own implementation switch (C5) and HQ score dump (C2)
+# --------------------------------------------------------------------------- #
+
+def build_model(official_get_model, name, kwargs):
+    """Called by the patched backbones.get_model. Returns a model, or None to use the official code."""
+    if _env("PETAL_IMPL", "official") != "ours" or name != "swin_256new_iqa":
+        return None
+    import sys
+    here = os.path.dirname(os.path.abspath(__file__))
+    for cand in (here, os.path.join(here, "..", "ours")):
+        if os.path.exists(os.path.join(cand, "petal_ours.py")) and cand not in sys.path:
+            sys.path.insert(0, cand)
+    import petal_ours
+    kw = dict(kwargs)
+    return petal_ours.build(official_get_model, r=kw.pop("r", 4), scale=kw.pop("scale", 1), **kw)
+
+
+def dump_hq(name, embeddings_list, issame):
+    """embeddings_list = [no-flip, flip] embeddings in .bin order (pairs are rows 2k, 2k+1)."""
+    out_dir = os.environ.get("PETAL_HQ_DUMP")
+    if not out_dir:
+        return
+    import numpy as np
+    def _n(e):
+        e = np.asarray(e, dtype=np.float64)
+        return e / np.maximum(np.linalg.norm(e, axis=1, keepdims=True), 1e-12)
+    emb = _n(sum(_n(e) for e in embeddings_list))     # same fusion as the official evaluation
+    scores = np.sum(emb[0::2] * emb[1::2], axis=1).astype(np.float32)
+    labels = np.asarray(issame, dtype=bool)[: len(scores)]
+    os.makedirs(out_dir, exist_ok=True)
+    path = os.path.join(out_dir, "hq_scores.npz")
+    data = dict(np.load(path)) if os.path.exists(path) else {}
+    data[f"{name}_scores"], data[f"{name}_labels"] = scores, labels
+    np.savez(path, **data)
+    print(f"[petal_ext] {name}: {len(scores)} pair scores -> {path}")

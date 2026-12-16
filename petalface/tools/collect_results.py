@@ -2,11 +2,14 @@
 Collect <runs>/<RUN>/metrics.json into paper-style tables with the paper numbers side by side.
 
   python tools/collect_results.py --runs /kaggle/working/runs --out results_petalface.xlsx
-Produces one sheet / csv per table: T1, T3, T4, T5, IMP  (ours | paper | delta)
+Produces one sheet / csv per table: T1, T3, T4, T5, IMP, OURS, XD  (ours | paper | delta)
+plus sheet SEEDS: mean ± std over <RUN>, <RUN>-s<seed>, ... (runs repeated with run_experiment.py --seed)
 """
 import argparse
+import glob
 import json
 import os
+import re
 import sys
 
 import pandas as pd
@@ -23,6 +26,8 @@ TABLE_ROWS = {
     "T5": ["T1-PRE-COS", "T1-FFT-COS", "T5-BRISQUE", "T5-CNNIQA"],
     "IMP": ["T1-PETAL-COS", "IMP-P1a-UNIT", "IMP-P1b-SIGMOID", "IMP-P1c-CLIP", "IMP-P2-MEDIAN", "IMP-LR-4e-5",
             "T1-PETAL-ARC", "IMP-P1b-SIGMOID-ARC"],
+    "OURS": ["T1-REL-ARC", "OURS-REL-ARC", "T1-PETAL-COS", "OURS-PETAL-COS", "T1-PETAL-ARC", "OURS-PETAL-ARC"],
+    "XD": ["T1-PRE-COS", "T1-PRE-COS12M", "T1-REL-COS", "XD-BRIAR-COS4M", "XD-BRIAR-COS12M"],
 }
 
 
@@ -53,6 +58,33 @@ def row(runs, rid):
     return d
 
 
+def seed_table(runs):
+    """Group <RUN> and <RUN>-s<N> folders; report mean ± std (sample std) of every numeric metric."""
+    groups = {}
+    for p in glob.glob(os.path.join(runs, "*", "metrics.json")):
+        name = os.path.basename(os.path.dirname(p))
+        base = re.sub(r"-s\d+$", "", name)
+        if base in R and R[base]["kind"] == "train":
+            groups.setdefault(base, []).append(json.load(open(p)))
+    rows = []
+    for base, ms in sorted(groups.items()):
+        vals = {}
+        for m in ms:
+            for k, v in m.get("tinyface", {}).items():
+                vals.setdefault(f"TF-{k}", []).append(v)
+            for k, v in m.get("hq", {}).items():
+                vals.setdefault(k, []).append(v)
+            for k, v in ((m.get("bio") or {}).get("tinyface") or {}).items():
+                if isinstance(v, (int, float)):
+                    vals.setdefault(f"TF-ver {k}", []).append(v)
+        d = {"run": base, "n_seeds": len(ms), "seeds": ",".join(str(m.get("seed", "")) for m in ms)}
+        for k, v in vals.items():
+            s = pd.Series(v, dtype=float)
+            d[k] = f"{s.mean():.2f} ± {s.std(ddof=1):.2f}" if len(s) > 1 else f"{s.mean():.2f}"
+        rows.append(d)
+    return pd.DataFrame(rows)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", required=True)
@@ -66,6 +98,12 @@ def main():
             print(f"\n===== {name} =====")
             cols = [c for c in df.columns if c.startswith("TF-") or c in ("run", "HQ-avg")]
             print(df[cols].to_string(index=False))
+        sd = seed_table(args.runs)
+        if len(sd):
+            sd.to_excel(xw, sheet_name="SEEDS", index=False)
+            sd.to_csv(os.path.splitext(args.out)[0] + "_SEEDS.csv", index=False)
+            print("\n===== SEEDS (mean ± std) =====")
+            print(sd.to_string(index=False))
     print("\nsaved", args.out)
 
 

@@ -16,6 +16,8 @@ What is changed (all listed in the reproduction report):
       num_workers from env
   P7  backbones.get_model -> optional extra LoRA placements (Table 3 ablation)
   P8  optional imports (brisque package is not needed: pyiqa provides BRISQUE)
+  P9  validate_hq*.py: save every pair score (env PETAL_HQ_DUMP) -> ROC / DET / EER of the HQ sets
+  P7 also routes swin_256new_iqa to our own re-implementation when PETAL_IMPL=ours (ours/petal_ours.py)
 """
 import argparse
 import os
@@ -32,7 +34,12 @@ def read(p):
 
 
 def write(p, s):
-    with open(p, "w", encoding="utf-8") as f:
+    # keep the file's own line endings (several official files use CRLF) -> minimal diffs
+    if os.path.exists(p):
+        with open(p, "rb") as f:
+            if b"\r\n" in f.read():
+                s = s.replace("\r\n", "\n").replace("\n", "\r\n")
+    with open(p, "w", encoding="utf-8", newline="") as f:
         f.write(s)
 
 
@@ -177,14 +184,7 @@ def patch_validation(repo):
         print(f"[P6] {fn}: rank-10 + feature dump")
 
 
-GET_MODEL_WRAP = '''
-
-# ''' + MARK + ''' optional extra LoRA placements (Table 3 ablation), no-op unless PETAL_LORA_TARGETS is set
-_official_get_model = get_model
-
-
-def get_model(name, **kwargs):
-    _r, _scale, _use = kwargs.get("r", 4), kwargs.get("scale", 1), kwargs.get("use_lora", False)
+GET_MODEL_WRAP_V1 = """
     model = _official_get_model(name, **kwargs)
     try:
         import petal_ext
@@ -192,17 +192,63 @@ def get_model(name, **kwargs):
     except ImportError:
         pass
     return model
-'''
+"""
+
+GET_MODEL_BODY_V2 = """
+    try:
+        import petal_ext
+    except ImportError:
+        return _official_get_model(name, **kwargs)
+    model = petal_ext.build_model(_official_get_model, name, kwargs) if hasattr(petal_ext, "build_model") else None
+    if model is None:  """ + MARK + """ v2: PETAL_IMPL=ours
+        model = _official_get_model(name, **kwargs)
+    return petal_ext.apply_lora_placement(model, name, r=_r, scale=_scale, use_lora=_use)
+"""
+
+GET_MODEL_WRAP = '''
+
+# ''' + MARK + ''' extra LoRA placements (Table 3) and PETAL_IMPL=ours; no-op unless those env variables are set
+_official_get_model = get_model
+
+
+def get_model(name, **kwargs):
+    _r, _scale, _use = kwargs.get("r", 4), kwargs.get("scale", 1), kwargs.get("use_lora", False)''' + GET_MODEL_BODY_V2
 
 
 def patch_get_model(repo):
     p = os.path.join(repo, "backbones", "__init__.py")
     s = read(p)
+    if "v2: PETAL_IMPL=ours" in s:
+        print("[P7] get_model already wrapped (v2)")
+        return
     if MARK in s:
-        print("[P7] get_model already wrapped")
+        assert GET_MODEL_WRAP_V1 in s, "unexpected get_model wrapper"
+        write(p, s.replace(GET_MODEL_WRAP_V1, GET_MODEL_BODY_V2))
+        print("[P7] get_model wrapper upgraded to v2")
         return
     write(p, s + GET_MODEL_WRAP)
     print("[P7] get_model wrapped")
+
+
+HQ_IMPORT = ("import sys as _sys, os as _os\n"
+             "_sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..')))\n"
+             "import petal_ext  " + MARK + "\n")
+
+
+def patch_hq_dump(repo):
+    for fn in ("validate_hq.py", "validate_hq_iqa.py"):
+        p = os.path.join(repo, "validation_hq", fn)
+        s = read(p)
+        if "petal_ext.dump_hq" in s:
+            continue
+        if "import petal_ext" not in s:
+            s = s.replace("from backbones import get_model\n", HQ_IMPORT + "from backbones import get_model\n", 1)
+        anchor = "            log_root.info(f'[{self.ver_name_list[i]}] Accuracy: {acc2:.5f}±{std2:.5f}')\n"
+        assert anchor in s, f"anchor missing in {fn}"
+        s = s.replace(anchor, anchor + "            petal_ext.dump_hq(self.ver_name_list[i], embeddings_list, self.issame_list[i])  "
+                      + MARK + "\n", 1)
+        write(p, s)
+        print(f"[P9] HQ pair-score dump in {fn}")
 
 
 def main():
@@ -212,13 +258,15 @@ def main():
     repo = os.path.abspath(args.repo)
     for f in ("mx_compat.py", "petal_ext.py"):
         shutil.copy(os.path.join(HERE, f), os.path.join(repo, f))
-    print("[P0] copied mx_compat.py, petal_ext.py")
+    shutil.copy(os.path.join(HERE, "..", "ours", "petal_ours.py"), os.path.join(repo, "petal_ours.py"))
+    print("[P0] copied mx_compat.py, petal_ext.py, petal_ours.py")
     patch_mxnet(repo)
     patch_numpy(repo)
     patch_dataset(repo)
     patch_train(repo)
     patch_validation(repo)
     patch_get_model(repo)
+    patch_hq_dump(repo)
     print("done.")
 
 

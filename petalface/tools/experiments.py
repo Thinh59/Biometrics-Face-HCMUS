@@ -117,6 +117,28 @@ R["IMP-P1b-SIGMOID-ARC"] = _r(table="IMP", iqa_input="unit",
                               env={"PETAL_IQA_INPUT": "unit", "PETAL_ALPHA_MODE": "sigmoid"}, prio=2,
                               **{**PET_COS, "pre": "swin_arcface_webface4m", "loss": "arcface"})
 
+# ---------------------------------- Our own implementation (C5) -------------------------------
+# Same setting as T1-PETAL-*, but swin_256new_iqa is built by ours/petal_ours.py (PETAL_IMPL=ours).
+# ours/test_equivalence.py proves both models are numerically equal for the same weights, so any gap in
+# these rows comes from training randomness, not from the implementation.
+R["OURS-PETAL-COS"] = _r(table="OURS", env={"PETAL_IMPL": "ours"}, prio=2, **PET_COS,
+                         note="our re-implementation, CosFace")
+R["OURS-PETAL-ARC"] = _r(table="OURS", env={"PETAL_IMPL": "ours"}, prio=2,
+                         **{**PET_COS, "pre": "swin_arcface_webface4m", "loss": "arcface"},
+                         note="our re-implementation, ArcFace")
+R["OURS-REL-ARC"] = dict(R["T1-REL-ARC"], table="OURS", env={"PETAL_IMPL": "ours"},
+                         note="released ArcFace checkpoint loaded into OUR model: must equal T1-REL-ARC")
+
+# ---------------------------------- Cross-dataset (BRIAR-fine-tuned checkpoints) ---------------
+# The authors also release PETALface fine-tuned on BRIAR (we cannot get BRIAR). We evaluate them on what
+# we have (TinyFace, HQ sets, QMUL-SurvFace via PF05). The IQA threshold is OUR TinyFace threshold (the
+# BRIAR one is not published) -> stated as a deviation. LoRA rank is read from the checkpoint.
+for tag, pre in (("4M", "swin_cosface_webface4m_briar"), ("12M", "swin_cosface_webface12m_briar")):
+    R[f"XD-BRIAR-COS{tag}"] = dict(table="XD", kind="eval", pre=pre, network="swin_256new_iqa", lora="auto",
+                                   iqa="cnniqa", iqa_input="raw", thr="t", env={}, prio=3,
+                                   note="released PETALface fine-tuned on BRIAR, threshold from TinyFace")
+R["T1-PRE-COS12M"] = dict(R["T1-PRE-ARC12M"], pre="swin_cosface_webface12m", prio=3)
+
 REUSE = {  # rows of a paper table that are the same experiment as another run
     "T3-ATT": "T1-LORA-COS", "T4-R8": "T3-ATT-FEAT", "T5-CNNIQA": "T1-PETAL-COS",
 }

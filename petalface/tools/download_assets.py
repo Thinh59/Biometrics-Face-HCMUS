@@ -11,6 +11,7 @@ import argparse
 import glob
 import os
 import shutil
+import sys
 import zipfile
 
 TINYFACE_ID = "1xTZc7lNmWN33ECO2AKH6FycGdiqIK7W0"
@@ -23,7 +24,8 @@ HQ_IDS = {  # PETALface README, "Download Data"
     "cfp_ff": "1HnQf1sfzxEhk2QItsXAXsgV3TXBbElIS",
 }
 ALL_MODELS = ["swin_cosface_webface4m", "swin_arcface_webface4m", "swin_arcface_webface12m",
-              "swin_cosface_webface12m", "swin_arcface_webface4m_tinyface", "swin_cosface_webface4m_tinyface"]
+              "swin_cosface_webface12m", "swin_arcface_webface4m_tinyface", "swin_cosface_webface4m_tinyface",
+              "swin_cosface_webface4m_briar", "swin_cosface_webface12m_briar"]
 
 
 def gdown_file(file_id, dst):
@@ -69,9 +71,11 @@ def main():
                 shutil.copy(tmp, dst)
         print("HQ bins:", sorted(os.listdir(hq)))
 
-    from huggingface_hub import hf_hub_download
+    # attached Kaggle dataset (offline bundle / petalface-weights) first, Hugging Face otherwise
+    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+    from env_setup import get_weights
+    get_weights(args.models, args.weights)
     for m in args.models:
-        hf_hub_download(repo_id="kartiknarayan/PETALface", filename=f"{m}/model.pt", local_dir=args.weights)
         print("weights:", os.path.join(args.weights, m, "model.pt"))
 
 

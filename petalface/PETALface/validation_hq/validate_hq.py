@@ -20,6 +20,9 @@ from sklearn.decomposition import PCA
 from sklearn.model_selection import KFold
 import sys
 sys.path.insert(0, os.getcwd())
+import sys as _sys, os as _os
+_sys.path.insert(0, _os.path.abspath(_os.path.join(_os.path.dirname(__file__), '..')))
+import petal_ext  # [patched-for-kaggle]
 from backbones import get_model
 from utils.utils_logging import init_logging_test
 
@@ -254,6 +257,7 @@ class ValidateHQ:
         for i, data_set in enumerate(self.ver_list):
             acc1, std1, acc2, std2, xnorm, embeddings_list = test(data_set, self.issame_list[i], backbone, self.batch_size, device='cuda', nfolds=10)
             log_root.info(f'[{self.ver_name_list[i]}] Accuracy: {acc2:.5f}±{std2:.5f}')
+            petal_ext.dump_hq(self.ver_name_list[i], embeddings_list, self.issame_list[i])  # [patched-for-kaggle]
 
     def init_dataset(self, val_targets, data_dir):
         for name in val_targets:
