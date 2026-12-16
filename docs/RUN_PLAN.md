@@ -28,7 +28,7 @@ Cập nhật 16/12. Code và notebook trong repo đã đủ cho toàn bộ kế 
 | SN01 | Bảng 3, 4 (M1–M5) | Kaggle CPU | Bật | `scorenorm-data` | `scorenorm-sn01` | ~3–4 h (đo trên laptop) |
 | SN02 | Protocol cân bằng (5 seed) + FSN | Kaggle CPU | Bật | `scorenorm-data`, `scorenorm-sn01` | `scorenorm-sn02` | ~1 h |
 | SN03 | Hình 2, 3, 4 | Kaggle CPU | Bật | `scorenorm-sn01` | – | ~10 ph |
-| SN04 | Cải tiến I1–I3 | Kaggle CPU | Bật | `scorenorm-data`, `scorenorm-sn01` | `scorenorm-sn04` | ~2 h |
+| SN04 | Cải tiến I1–I3 | Kaggle CPU | Bật | `scorenorm-data` (+ `scorenorm-sn01` nếu có: thêm 1 dòng so sánh) | `scorenorm-sn04` | ~2 h |
 | **SN05** | **C3:** EER, DET theo nhóm, ngưỡng chọn trên nửa dev (3 cách chia) | Kaggle CPU | Bật | `scorenorm-sn01`, `scorenorm-sn02` | – | 10–20 ph |
 | PF00 | Tải + chuẩn bị TinyFace, `.bin`, ngưỡng IQA, smoke test 1 epoch | Kaggle **T4** | Bật | – | `petalface-data` | 30–60 ph |
 | **PF90** | **C6:** gói offline | Kaggle **T4**, session mới | Bật | – | `petalface-offline` | 20–40 ph |

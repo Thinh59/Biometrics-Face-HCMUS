@@ -30,7 +30,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIP_PKGS = ["pyiqa", "gdown", "huggingface_hub", "timm"]
-INPUT_GLOBS = ["/kaggle/input/*", "/kaggle/input/*/*", "/kaggle/input/datasets/*/*"]
+INPUT_GLOBS = ["/kaggle/input/*", "/kaggle/input/*/*", "/kaggle/input/*/*/*"]   # <slug>/ or datasets/<user>/<slug>/
 
 
 # --------------------------------------------------------------------------------------------
