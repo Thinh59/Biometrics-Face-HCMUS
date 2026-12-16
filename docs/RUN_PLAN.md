@@ -15,7 +15,8 @@ Cập nhật 16/12. Code và notebook trong repo đã đủ cho toàn bộ kế 
   | `petalface-runs-<tên>-<đợt>` | PF01/PF02/molab | `runs/<RUN>/…` (metrics, log, `lora_only.pt`, đặc trưng TinyFace) |
   | `survface-pairs` | PF05 (lần đầu) | QMUL-SurvFace đã chuẩn bị (**chỉ dùng cho nghiên cứu**, bắt buộc private) |
 
-- **Repo private** → mỗi người thêm Kaggle Secret `GITHUB_TOKEN` (token chỉ có quyền đọc repo này). Máy offline không cần token vì code lấy từ `petalface-offline`.
+- **Code trên Kaggle:** Châu Thịnh tải repo (GitHub → Code → Download ZIP) và upload thành dataset `nhom05-code`; **mọi notebook đều add dataset này**, không cần GitHub token. Repo đổi code → Châu Thịnh tạo New Version của `nhom05-code`. (Tên `nhom05-code` xếp trước `petalface-offline` nên notebook dùng code mới nhất khi add cả hai.)
+- **Ai tạo dataset gốc:** Châu Thịnh tạo `nhom05-code`, `petalface-data` (chạy PF00), `petalface-offline` (PF90); Gia Bảo tạo `scorenorm-data` (chạy SN00).
 - **Sau mỗi run:** tạo dataset `petalface-runs-…`, rồi ghi một dòng vào Google Sheet của nhóm: run, người chạy, GPU, số giờ train/eval, Rank-1, lỗi gặp phải.
 - **Thứ tự bắt buộc:** chưa qua **mốc kiểm tra** (mục 4, Giai đoạn 1) thì không train hàng loạt.
 - **Đổi tài khoản giữa chừng:** checkpoint lưu theo GPU (`checkpoint_gpu_<rank>.pt`), nên run phải tiếp tục với **cùng số GPU**.
@@ -67,9 +68,10 @@ Bảng file của từng người: README mục 7 (chi tiết trong `docs/restor
 
 | Người | Việc | Kiểm tra trước khi coi là xong |
 |---|---|---|
-| Như Quỳnh | SN00 → `scorenorm-data`, share cả nhóm | có `protocol/` + `embedding/` |
-| Thuý Quy | PF00 → `petalface-data`, share | `tinyface_stats.json`: 2570 lớp / 7804 ảnh; smoke test 1 epoch chạy hết |
-| Châu Thịnh | PF90 → `petalface-offline`; mở PF02 trên **Kaggle RTX** (Internet tắt) chạy `T1-PETAL-COS` với `EXTRA="--epochs 1"`. **Mọi run PETALface (trừ `T4-R*`) chạy trên Kaggle RTX offline**, nên bước này phải xong trước 21/12. PF90 chỉ chạy sau khi đủ 38/38 file (gói chứa bản chụp code); code đổi thì build lại PF90 | `env_setup` không cảnh báo sm_120. **Ghi thời gian/epoch thật** của RTX và molab vào mục 2 |
+| Châu Thịnh | Dataset `nhom05-code` (Download ZIP repo → upload) | add vào notebook, cell 1 in `code from offline dataset` |
+| Gia Bảo | SN00 → `scorenorm-data`, share cả nhóm | có `protocol/` + `embedding/` |
+| Châu Thịnh | PF00 → `petalface-data`, share | `tinyface_stats.json`: 2570 lớp / 7804 ảnh; smoke test 1 epoch chạy hết |
+| Châu Thịnh | PF90 → `petalface-offline`; mở PF02 trên **Kaggle RTX** (Internet tắt) chạy `T1-PETAL-COS` với `EXTRA="--epochs 1"`. **Mọi run PETALface (trừ `T4-R*`) chạy trên Kaggle RTX offline**, nên bước này phải xong trước 21/12. PF90 chỉ chạy sau khi đủ 38/38 file (gói chứa bản chụp code); code đổi thì build lại PF90 | `env_setup` không cảnh báo sm_120. **Ghi thời gian/epoch thật** của RTX vào mục 2 |
 | Gia Bảo | Chạy `python petalface/ours/test_equivalence.py` trên máy mình (CPU, 1 phút); đọc `petal_ours.py` để viết phần đối chiếu | in ra `OK: … numerically equivalent` |
 
 ### Giai đoạn 1 (19–21/12): mốc kiểm tra
