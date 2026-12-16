@@ -43,3 +43,10 @@ protocol/
 !**/docs/static/images/*
 # Papers (link to arXiv instead)
 *.pdf
+
+# Kết quả đưa vào repo bằng tools/import_results.py (chỉ số liệu + biểu đồ)
+!results/**/*.pdf
+# Các file do patch_petalface.py tự chép vào code gốc: không lưu bản sao
+petalface/PETALface/petal_ext.py
+petalface/PETALface/petal_ours.py
+petalface/PETALface/mx_compat.py

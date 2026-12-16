@@ -57,7 +57,13 @@ Tổng cộng khoảng 32 run train. Ước tính 55–65 giờ GPU T4×2, chia 
 
 ## 4. Ai chạy gì, khi nào
 
-### Giai đoạn 0 (16–18/12): dữ liệu và môi trường. Các giai đoạn sau đều cần phần này
+### Bước chuẩn bị (16–17/12): mỗi người đưa phần mã của mình lên repo
+
+Bảng file của từng người: README mục 7 (chi tiết trong `docs/restore_check.json`). Mỗi người `git pull`, mở từng file của mình, chọn toàn bộ (notebook: từng code cell) và bấm Cmd+/ (Ctrl+/), chạy `python tools/check_restore.py --who "<tên>"` đến khi báo khớp hết, rồi commit + push bằng tài khoản của mình. **Chưa ai chạy notebook trước khi cả 6 người push xong**: notebook lấy code từ GitHub nên một file còn comment là hỏng cả notebook. Châu Thịnh chạy `python tools/check_restore.py` (toàn repo) để xác nhận 38/38.
+
+**Sau mỗi lần chạy:** tải output về, chạy `python tools/import_results.py <file.zip> --nb <notebook> --who "<tên>"` rồi push thư mục `results/` (xem `results/README.md`).
+
+### Giai đoạn 0 (18–19/12): dữ liệu và môi trường. Các giai đoạn sau đều cần phần này
 
 | Người | Việc | Kiểm tra trước khi coi là xong |
 |---|---|---|
@@ -66,7 +72,7 @@ Tổng cộng khoảng 32 run train. Ước tính 55–65 giờ GPU T4×2, chia 
 | Châu Thịnh | PF90 → `petalface-offline`; mở PF02 trên **Kaggle RTX** (Internet tắt) chạy `T1-PETAL-COS` với `EXTRA="--epochs 1"`; mở `molab_PF_runner.py` chạy `T1-PETAL-COS` 1 epoch | `env_setup` không cảnh báo sm_120. **Ghi thời gian/epoch thật** của RTX và molab vào mục 2 |
 | Gia Bảo | Chạy `python petalface/ours/test_equivalence.py` trên máy mình (CPU, 1 phút); đọc `petal_ours.py` để viết phần đối chiếu | in ra `OK: … numerically equivalent` |
 
-### Giai đoạn 1 (18–21/12): mốc kiểm tra
+### Giai đoạn 1 (19–21/12): mốc kiểm tra
 
 | Người | Việc |
 |---|---|
@@ -94,7 +100,8 @@ Tổng cộng khoảng 32 run train. Ước tính 55–65 giờ GPU T4×2, chia 
 | Thuý Quy | Kaggle T4×2 / RTX | `T4-R2`, `T4-R16`, `T4-R64` (+ `R4`, `R32`, `R128` nếu còn quota) |
 | Như Quỳnh | molab | `T3-ATT-MLP-FEAT`, `T3-ATT-MLP-PROJ-FEAT`, `T3-ATT-MLP-PROJ-RED-FEAT` |
 | Hồng Thanh | molab | `IMP-P1c-CLIP`, `IMP-P1b-SIGMOID-ARC`, `IMP-LR-4e-5`, `IMP-P2-MEDIAN`; sau đó **PF04** (demo cho video) |
-| Gia Bảo | molab + Kaggle T4 | `OURS-PETAL-COS`, `OURS-PETAL-ARC`; **PF05** SurvFace; P3 trong PF03 |
+| Gia Bảo | molab | `OURS-PETAL-COS`, `OURS-PETAL-ARC`; P3 trong PF03 (gửi Thuý Quy cấu hình) |
+| Như Quỳnh | Kaggle T4 | **PF05** QMUL-SurvFace (sau khi có `T1-PETAL-*`, `T1-LORA-*`) |
 | Thuý Quy | Kaggle T4 | **PF03** gom mọi kết quả (chạy lại mỗi khi có run mới) |
 
 ### 11–17/01: chốt kết quả, quay video ở đúng commit nộp bài, nộp đồ án

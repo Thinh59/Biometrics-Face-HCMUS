@@ -41,6 +41,8 @@ Kho mã tái lập thực nghiệm cho Seminar 2 và Đồ án cuối kỳ. Mộ
 │   │                          demo, SurvFace, env_setup (offline), P1-P3
 │   └── notebooks/             PF00 dữ liệu → PF01 đánh giá checkpoint → PF02 train + eval → PF03 tổng hợp + P3
 │                              → PF04 demo → PF05 QMUL-SurvFace; PF90 gói offline; molab_PF_runner.py (marimo)
+├── tools/                     import_results.py (đưa kết quả Kaggle/molab vào results/), check_restore.py
+├── results/                   kết quả đã chạy: chỉ số liệu + biểu đồ (xem results/README.md)
 └── docs/RUN_PLAN.md           ai chạy notebook nào, ở đâu, attach gì, bao lâu
 ```
 
@@ -124,13 +126,13 @@ python petalface/tools/eval_pairs.py --pairs DATA/survface/pairs.csv --runs RUNS
 
 ## 7. Phân công thành viên
 
-| Thành viên | Phụ trách chính |
-|---|---|
-| Phan Huỳnh Châu Thịnh | Gói offline (PF90), seed; run `T1-PETAL-*`, `T1-FFT-*`, `T1-PETAL-ARC12M` (Kaggle RTX) |
-| Nguyễn Trọng Hoà | SN01, SN02; `T5-BRISQUE`, các seed của `T1-PETAL-ARC` / `T1-LORA-ARC` |
-| Nguyễn Gia Bảo | Tự cài đặt PETALface (`petalface/ours/`), SN04, P3, QMUL-SurvFace (PF05) |
-| Lại Nguyễn Hồng Thanh | Demo (PF04), phân tích α, các run cải tiến `IMP-*` (molab) |
-| Nguyễn Ngọc Như Quỳnh | SN00, SN03, SN05 (DET theo nhóm); `T1-LORA-*`, `T3-*` (molab) |
-| Phạm Thuý Quy | PF00, PF01 (mốc kiểm tra), độ đo sinh trắc, `T4-R*`, PF03 (tổng hợp) |
+| Thành viên | Mã nguồn phụ trách | Notebook | Run PETALface |
+|---|---|---|---|
+| Phan Huỳnh Châu Thịnh | `petalface/tools/`: `patch_petalface.py`, `mx_compat.py`, `experiments.py`, `run_experiment.py`, `env_setup.py` | PF02, PF90, `molab_PF_runner.py` | `T1-PETAL-*`, `T1-FFT-*`, `T1-PETAL-ARC12M`, seed `IMP-P1b-SIGMOID-ARC` (Kaggle RTX) |
+| Nguyễn Trọng Hoà | `scorenorm/sn_extras/`: `metrics.py`, `fast.py`, `paper_numbers.py`, `patch_scorenorm.py` | SN01, SN02 | `T5-BRISQUE`, seed `T1-PETAL-ARC`, `T1-LORA-ARC` |
+| Nguyễn Gia Bảo | `scorenorm/sn_extras/core.py`, `petalface/tools/quality_score_norm.py`, `petalface/ours/` | SN04 (+ phần P3 trong PF03) | `OURS-PETAL-COS/ARC` (molab) |
+| Lại Nguyễn Hồng Thanh | `petalface/tools/`: `petal_ext.py`, `infer_lib.py`, `demo_verify.py` | PF04 | `IMP-*` (molab) |
+| Nguyễn Ngọc Như Quỳnh | `scorenorm/sn_extras/bio_plots.py`, `petalface/tools/`: `prepare_survface.py`, `eval_pairs.py` | SN00, SN03, SN05, PF05 | `T1-LORA-*`, `T3-*` (molab) |
+| Phạm Thuý Quy | `petalface/tools/`: `prepare_tinyface.py`, `compute_iqa_threshold.py`, `download_assets.py`, `bio_metrics.py`, `collect_results.py` | PF00, PF01, PF03 | `T4-R*` |
 
 Chi tiết theo giai đoạn: [docs/RUN_PLAN.md](docs/RUN_PLAN.md). Mỗi thành viên commit bằng tài khoản GitHub của mình.
