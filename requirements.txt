@@ -1,0 +1,23 @@
+# Python 3.10-3.11. Kaggle/Colab images already ship torch, torchvision, timm.
+# GPU Blackwell (RTX Pro 6000, sm_120) needs torch >= 2.7 built for CUDA 12.8.
+# --- scorenorm/ (CPU only) ---
+numpy
+scipy
+pandas
+scikit-learn
+scikit-image
+matplotlib
+h5py
+tqdm
+dask[dataframe]
+opencv-python
+openpyxl
+# --- petalface/ (GPU) ---
+torch
+torchvision
+timm
+pyiqa
+gdown
+huggingface_hub
+tensorboard
+prettytable
