@@ -33,6 +33,7 @@
 #     tf = transforms.Compose([transforms.ToTensor(), transforms.Resize((image_size, image_size)),
 #                              transforms.Normalize([0.5] * 3, [0.5] * 3)])
 #     m = pyiqa.create_metric(metric).cuda()
+#     m.check_input_range = False  # [-1,1] input like the official code; new pyiqa asserts [0,1]
 #     out = []
 #     for i in range(0, len(paths), batch):
 #         x = torch.stack([tf(Image.open(p).convert("RGB")) for p in paths[i:i + batch]]).cuda()

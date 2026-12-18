@@ -40,6 +40,9 @@ def iqa_score(img, iqa):
     x = img
     if _env("PETAL_IQA_INPUT", "raw") == "unit":
         x = (img * 0.5 + 0.5).clamp(0.0, 1.0)
+    # official "raw" input is the [-1,1] tensor; new pyiqa (e.g. 0.1.16) asserts [0,1] -> turn that check off
+    # (older pyiqa had no check, so this keeps the official behaviour on every version)
+    iqa.check_input_range = False
     with torch.no_grad():
         score = iqa(x)
     score = score.reshape(-1, 1).float().to(img.device)

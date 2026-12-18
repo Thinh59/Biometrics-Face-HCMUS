@@ -42,6 +42,8 @@ def main():
     result = json.load(open(args.out)) if os.path.exists(args.out) else {}
     for name in args.iqa:
         metric = pyiqa.create_metric(name).cuda()
+        # "raw" feeds the [-1,1] tensor like the official code; new pyiqa (e.g. 0.1.16 on Kaggle) asserts inputs are in [0,1]
+        metric.check_input_range = False
         result[name] = {"lower_better": bool(metric.lower_better)}
         for mode, inp in (("raw", x), ("unit", (x * 0.5 + 0.5).clamp(0, 1))):
             scores = []
