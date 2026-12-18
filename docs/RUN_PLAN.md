@@ -15,8 +15,8 @@ Cập nhật 16/12. Code và notebook trong repo đã đủ cho toàn bộ kế 
   | `petalface-runs-<tên>-<đợt>` | PF01/PF02/molab | `runs/<RUN>/…` (metrics, log, `lora_only.pt`, đặc trưng TinyFace) |
   | `survface-pairs` | PF05 (lần đầu) | QMUL-SurvFace đã chuẩn bị (**chỉ dùng cho nghiên cứu**, bắt buộc private) |
 
-- **Code trên Kaggle:** Châu Thịnh tải repo (GitHub → Code → Download ZIP) và upload thành dataset `nhom05-code`; **mọi notebook đều add dataset này**, không cần GitHub token. Repo đổi code → Châu Thịnh tạo New Version của `nhom05-code`. (Tên `nhom05-code` xếp trước `petalface-offline` nên notebook dùng code mới nhất khi add cả hai.)
-- **Ai tạo dataset gốc:** Châu Thịnh tạo `nhom05-code`, `petalface-data` (chạy PF00), `petalface-offline` (PF90); Gia Bảo tạo `scorenorm-data` (chạy SN00).
+- **Code trên Kaggle:** Châu Thịnh tải repo (GitHub → Code → Download ZIP) và upload thành dataset `biometric-hcmus`; **mọi notebook đều add dataset này**, không cần GitHub token. Repo đổi code → Châu Thịnh tạo New Version của `biometric-hcmus`. (Tên `biometric-hcmus` xếp trước `petalface-offline` nên notebook dùng code mới nhất khi add cả hai.)
+- **Ai tạo dataset gốc:** Châu Thịnh tạo `biometric-hcmus`, `petalface-data` (chạy PF00), `petalface-offline` (PF90); Gia Bảo tạo `scorenorm-data` (chạy SN00).
 - **Sau mỗi run:** tạo dataset `petalface-runs-…`, rồi ghi một dòng vào Google Sheet của nhóm: run, người chạy, GPU, số giờ train/eval, Rank-1, lỗi gặp phải.
 - **Thứ tự bắt buộc:** chưa qua **mốc kiểm tra** (mục 4, Giai đoạn 1) thì không train hàng loạt.
 - **Đổi tài khoản giữa chừng:** checkpoint lưu theo GPU (`checkpoint_gpu_<rank>.pt`), nên run phải tiếp tục với **cùng số GPU**.
@@ -60,7 +60,7 @@ Tổng cộng khoảng 32 run train. Ước tính 55–65 giờ GPU T4×2, chia 
 
 ### Bước chuẩn bị (16–17/12): mỗi người đưa phần mã của mình lên repo
 
-Bảng file của từng người: README mục 7. Mỗi người bỏ comment và commit từng file sau khi đọc hiểu, chạy `python tools/check_restore.py --who "<tên>"` để kiểm tra. Một notebook chỉ chạy được khi các file nó dùng đã được commit và Châu Thịnh đã cập nhật dataset `nhom05-code`; thứ tự theo các giai đoạn bên dưới.
+Bảng file của từng người: README mục 7. Mỗi người bỏ comment và commit từng file sau khi đọc hiểu, chạy `python tools/check_restore.py --who "<tên>"` để kiểm tra. Một notebook chỉ chạy được khi các file nó dùng đã được commit và Châu Thịnh đã cập nhật dataset `biometric-hcmus`; thứ tự theo các giai đoạn bên dưới.
 
 **Sau mỗi lần chạy:** tải output về, chạy `python tools/import_results.py <file.zip> --nb <notebook> --who "<tên>"` rồi push thư mục `results/` (xem `results/README.md`).
 
@@ -68,10 +68,10 @@ Bảng file của từng người: README mục 7. Mỗi người bỏ comment v
 
 | Người | Việc | Kiểm tra trước khi coi là xong |
 |---|---|---|
-| Châu Thịnh | Dataset `nhom05-code` (Download ZIP repo → upload) | add vào notebook, cell 1 in `code from offline dataset` |
+| Châu Thịnh | Dataset `biometric-hcmus` (Download ZIP repo → upload) | add vào notebook, cell 1 in `code from offline dataset` |
 | Gia Bảo | SN00 → `scorenorm-data`, share cả nhóm | có `protocol/` + `embedding/` |
 | Châu Thịnh | PF00 → `petalface-data`, share | `tinyface_stats.json`: 2570 lớp / 7804 ảnh; smoke test 1 epoch chạy hết |
-| Châu Thịnh | PF90 → `petalface-offline`; mở PF02 trên **Kaggle RTX** (Internet tắt) chạy `T1-PETAL-COS` với `EXTRA="--epochs 1"`. **Mọi run PETALface (trừ `T4-R*`) chạy trên Kaggle RTX offline**, nên bước này phải xong trước 21/12. code lấy từ `nhom05-code` nên không cần build lại PF90 khi code đổi | `env_setup` không cảnh báo sm_120. **Ghi thời gian/epoch thật** của RTX vào mục 2 |
+| Châu Thịnh | PF90 → `petalface-offline`; mở PF02 trên **Kaggle RTX** (Internet tắt) chạy `T1-PETAL-COS` với `EXTRA="--epochs 1"`. **Mọi run PETALface (trừ `T4-R*`) chạy trên Kaggle RTX offline**, nên bước này phải xong trước 21/12. code lấy từ `biometric-hcmus` nên không cần build lại PF90 khi code đổi | `env_setup` không cảnh báo sm_120. **Ghi thời gian/epoch thật** của RTX vào mục 2 |
 | Gia Bảo | Chạy `python petalface/ours/test_equivalence.py` trên máy mình (CPU, 1 phút); đọc `petal_ours.py` để viết phần đối chiếu | in ra `OK: … numerically equivalent` |
 
 ### Giai đoạn 1 (19–21/12): mốc kiểm tra
