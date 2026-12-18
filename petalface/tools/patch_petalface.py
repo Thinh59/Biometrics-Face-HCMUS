@@ -18,6 +18,8 @@ What is changed (all listed in the reproduction report):
   P8  optional imports (brisque package is not needed: pyiqa provides BRISQUE)
   P9  validate_hq*.py: save every pair score (env PETAL_HQ_DUMP) -> ROC / DET / EER of the HQ sets
   P7 also routes swin_256new_iqa to our own re-implementation when PETAL_IMPL=ours (ours/petal_ours.py)
+  P10 new PyTorch (>=2.7 removed LRScheduler(verbose=...); >=2.6 torch.load defaults to weights_only=True):
+      drop the verbose argument in lr_scheduler.py, load our own training checkpoints with weights_only=False
 """
 import argparse
 import os
@@ -251,6 +253,26 @@ def patch_hq_dump(repo):
         print(f"[P9] HQ pair-score dump in {fn}")
 
 
+def patch_torch_compat(repo):
+    """P10: the official code was written for an older PyTorch; the method is unchanged."""
+    p = os.path.join(repo, "lr_scheduler.py")
+    if sub_once(p, "super().__init__(optimizer, last_epoch=last_epoch, verbose=verbose)",
+                "super().__init__(optimizer, last_epoch=last_epoch)  " + MARK):
+        print("[P10] lr_scheduler.py: dropped verbose")
+    for fn in ("train.py", "train_iqa.py"):
+        p = os.path.join(repo, fn)
+        s = read(p)
+        n = 0
+        for old in ('torch.load(weights_path)',
+                    'torch.load(os.path.join(args.output, f"checkpoint_gpu_{rank}.pt"))'):
+            if old in s:
+                s = s.replace(old, old[:-1] + ", weights_only=False)")
+                n += 1
+        if n:
+            write(p, s)
+            print(f"[P10] {fn}: weights_only=False for {n} checkpoint load(s)")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=os.path.join(HERE, "..", "PETALface"))
@@ -267,6 +289,7 @@ def main():
     patch_validation(repo)
     patch_get_model(repo)
     patch_hq_dump(repo)
+    patch_torch_compat(repo)
     print("done.")
 
 
