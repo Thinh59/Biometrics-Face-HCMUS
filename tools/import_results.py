@@ -37,7 +37,7 @@ FIG_NAME = re.compile(r"(fig|roc|det|cmc|alpha|hist|plot|curve|dist|bar|delta|we
 SKIP_DIRS = {"data", "output", "code", "weights", "embedding", "protocol", "datasets", "_ckpt", "wandb",
              ".git", "__pycache__", ".ipynb_checkpoints", "Biometrics-Face-HCMUS", "survface", "tinyface",
              "bundle", "wheels", "torchhome", "pyiqa", "hf_cache"}
-SKIP_FILE = re.compile(r"(_raw\.csv|_normed\.csv|demo_cases\.png|pairs\.csv|BUNDLE\.json)$", re.I)
+SKIP_FILE = re.compile(r"(_raw\.csv|_normed\.csv|demo_cases\.png|fig_faces[^/]*\.png|pairs\.csv|BUNDLE\.json)$", re.I)
 NOTEBOOKS = ["SN01", "SN02", "SN03", "SN04", "SN05", "PF00", "PF01", "PF02", "PF03", "PF04", "PF05", "molab"]
 
 
