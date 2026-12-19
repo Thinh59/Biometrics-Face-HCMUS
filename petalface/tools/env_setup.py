@@ -30,7 +30,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PIP_PKGS = ["pyiqa", "gdown", "huggingface_hub", "timm"]
-INPUT_GLOBS = ["/kaggle/input/*", "/kaggle/input/*/*", "/kaggle/input/*/*/*"]   # <slug>/ or datasets/<user>/<slug>/
+# <slug>/, datasets/<user>/<slug>/, and one level deeper because a dataset made from a notebook output
+# keeps the output folder: datasets/<user>/petalface-offline/petalface-offline/BUNDLE.json
+INPUT_GLOBS = ["/kaggle/input/*", "/kaggle/input/*/*", "/kaggle/input/*/*/*", "/kaggle/input/*/*/*/*"]
 
 
 # --------------------------------------------------------------------------------------------
