@@ -20,6 +20,8 @@ What is changed (all listed in the reproduction report):
   P7 also routes swin_256new_iqa to our own re-implementation when PETAL_IMPL=ours (ours/petal_ours.py)
   P10 new PyTorch (>=2.7 removed LRScheduler(verbose=...); >=2.6 torch.load defaults to weights_only=True):
       drop the verbose argument in lr_scheduler.py, load our own training checkpoints with weights_only=False
+  P11 new scipy (interp1d 'slinear' refuses repeated x): VAL@FAR interpolation uses the unique FAR values
+      (first threshold of each); this only affects VAL@FAR=1e-3, never the reported accuracy
 """
 import argparse
 import os
@@ -273,6 +275,16 @@ def patch_torch_compat(repo):
             print(f"[P10] {fn}: weights_only=False for {n} checkpoint load(s)")
 
 
+def patch_scipy_compat(repo):
+    """P11: HQ verification crashed with 'Expect x to not have duplicates' (new scipy)."""
+    old = "f = interpolate.interp1d(far_train, thresholds, kind='slinear')"
+    new = ("_far, _idx = np.unique(far_train, return_index=True)  " + MARK + "\n"
+           "            f = interpolate.interp1d(_far, thresholds[_idx], kind='slinear')")
+    for fn in ("validation_hq/validate_hq.py", "validation_hq/validate_hq_iqa.py", "utils/evaluate_utils.py"):
+        if sub_once(os.path.join(repo, fn), old, new, required=False):
+            print(f"[P11] {fn}: unique FAR values before interp1d")
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--repo", default=os.path.join(HERE, "..", "PETALface"))
@@ -290,6 +302,7 @@ def main():
     patch_get_model(repo)
     patch_hq_dump(repo)
     patch_torch_compat(repo)
+    patch_scipy_compat(repo)
     print("done.")
 
 
