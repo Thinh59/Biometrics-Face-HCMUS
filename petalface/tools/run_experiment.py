@@ -81,6 +81,11 @@ def main():
     ap.add_argument("--far", type=float, default=1e-3, help="operating point FAR for the decision threshold")
     args = ap.parse_args()
 
+    # refuse the old unaligned TinyFace (petalface-data v1, align_mode "resize"): Rank-1 ~40 instead of ~75
+    stats_path = os.path.join(args.data_root, "tinyface_stats.json")
+    if os.path.exists(stats_path) and json.load(open(stats_path)).get("align_mode", "resize") == "resize":
+        sys.exit(f"{args.data_root} holds the unaligned TinyFace (align_mode resize): attach petalface-data-adaface (PF00b)")
+
     cfg = dict(R[args.run])
     run_name = args.run
     if args.seed is not None and args.seed != cfg.get("seed"):

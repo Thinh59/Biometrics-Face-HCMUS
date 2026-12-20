@@ -11,6 +11,7 @@ Cập nhật 16/12. Code và notebook trong repo đã đủ cho toàn bộ kế 
   | `scorenorm-data` | SN00 | protocol + đặc trưng E1–E5 |
   | `scorenorm-sn01`, `scorenorm-sn02`, `scorenorm-sn04` | SN01/02/04 | `output/` (file điểm csv) |
   | `petalface-data` | PF00 | TinyFace đã chuẩn bị, 6 file `.bin`, `iqa_threshold.json` |
+  | `petalface-data-adaface` | PF00b | **Bản dùng thật:** TinyFace đã căn chính thức (AdaFace, xin qua form), 6 file `.bin`, `iqa_threshold.json`. `petalface-data` (PF00) chỉ giữ để so sánh |
   | `petalface-offline` | PF90 | wheel, torch cu128, cache pyiqa, checkpoint HF, code – cho máy **không Internet** |
   | `petalface-runs-<tên>-<đợt>` | PF01/PF02/molab | `runs/<RUN>/…` (metrics, log, `lora_only.pt`, đặc trưng TinyFace) |
   | `survface-pairs` | PF05 (lần đầu) | QMUL-SurvFace đã chuẩn bị (**chỉ dùng cho nghiên cứu**, bắt buộc private) |
@@ -32,17 +33,20 @@ Cập nhật 16/12. Code và notebook trong repo đã đủ cho toàn bộ kế 
 | SN04 | Cải tiến I1–I3 | Kaggle CPU | Bật | `scorenorm-data` (+ `scorenorm-sn01` nếu có: thêm 1 dòng so sánh) | `scorenorm-sn04` | ~2 h |
 | **SN05** | **C3:** EER, DET theo nhóm, ngưỡng chọn trên nửa dev (3 cách chia) | Kaggle CPU | Bật | `scorenorm-sn01`, `scorenorm-sn02` | – | 10–20 ph |
 | PF00 | Tải + chuẩn bị TinyFace, `.bin`, ngưỡng IQA, smoke test 1 epoch | Kaggle **T4** | Bật | – | `petalface-data` | 30–60 ph |
+| **PF00b** | Tải TinyFace đã căn chính thức của AdaFace (test + train), kiểm tra với protocol, ngưỡng IQA, smoke test | Kaggle **T4** | Bật | – | `petalface-data-adaface` (private) | ~30 ph |
 | **PF90** | **C6:** gói offline | Kaggle **T4**, session mới | Bật | – | `petalface-offline` | 20–40 ph |
-| PF01 | Đánh giá checkpoint có sẵn + **C5** (test tương đương) + **C2** | Kaggle T4 | Bật | `petalface-data` | `petalface-runs-quy-pf01` | 25–35 ph/run, ~3 h tổng |
-| PF02 | Train + eval theo `RUN_LIST` | T4×2 / RTX Pro 6000 | Bật, **hoặc tắt** nếu attach `petalface-offline` | `petalface-data` (+ `petalface-offline`) | `petalface-runs-<tên>-<đợt>` | LoRA/PETALface ~1,5–2 h/run, Full-FT ~2–2,5 h/run trên T4×2. RTX: chưa đo |
+| PF01 | Đánh giá checkpoint có sẵn + **C5** (test tương đương) + **C2** | Kaggle T4 | Bật | `petalface-data-adaface` | `petalface-runs-quy-pf01` | lần 1 chỉ `T1-REL-ARC` (~40 ph, mốc); lần 2 đủ 6 run (~3–3,5 h), dataset tạo từ output lần 2 |
+| PF02 | Train + eval theo `RUN_LIST` | T4×2 / RTX Pro 6000 | Bật, **hoặc tắt** nếu attach `petalface-offline` | `petalface-data-adaface` (+ `petalface-offline`) | `petalface-runs-<tên>-<đợt>` | LoRA/PETALface ~1,5–2 h/run, Full-FT ~2–2,5 h/run trên T4×2. RTX: chưa đo |
 | `molab_PF_runner.py` (**dự phòng**, chỉ dùng khi hết quota Kaggle) | Như PF00 + PF02 + PF03 trong một notebook marimo | molab RTX Pro 6000 | Bật | – (tự tải) | file zip `runs/…` → tải lên Kaggle thành `petalface-runs-<tên>-molab` | lần đầu thêm ~30 ph chuẩn bị dữ liệu |
-| PF03 | Gom kết quả, bảng so với paper, sheet SEEDS, ROC/DET/CMC, phân tích α, P3 | Kaggle T4 | Bật | `petalface-data` + **mọi** `petalface-runs-*` | `petalface-results` | ~1 h |
-| **PF04** | **C4:** demo enroll → verify (genuine, impostor, ca sai, 1:N, làm mờ) | Kaggle T4 (hoặc CPU với `LIVE=False`) | Bật | `petalface-data`, runs có `T1-PETAL-ARC` và `T1-PRE-ARC` | – (lấy hình cho video) | ~10 ph |
-| **PF05** | Cross-dataset QMUL-SurvFace (thay BRIAR/IJB-S) | Kaggle T4 | Bật (lần đầu) | `petalface-data`, các runs (+ `survface-pairs` từ lần 2) | `survface-pairs` (lần đầu) | ~30 ph chuẩn bị + 3–6 ph/model |
+| PF03 | Gom kết quả, bảng so với paper, sheet SEEDS, ROC/DET/CMC, phân tích α, P3 | Kaggle T4 | Bật | `petalface-data-adaface` + **mọi** `petalface-runs-*` | `petalface-results` | ~1 h |
+| **PF04** | **C4:** demo enroll → verify (genuine, impostor, ca sai, 1:N, làm mờ) | Kaggle T4 (hoặc CPU với `LIVE=False`) | Bật | `petalface-data-adaface`, runs có `T1-PETAL-ARC` và `T1-PRE-ARC` | – (lấy hình cho video) | ~10 ph |
+| **PF05** | Cross-dataset QMUL-SurvFace (thay BRIAR/IJB-S) | Kaggle T4 | Bật (lần đầu) | `petalface-data-adaface`, các runs (+ `survface-pairs` từ lần 2) | `survface-pairs` (lần đầu) | ~30 ph chuẩn bị + 3–6 ph/model |
 
 Giới hạn Kaggle: tối đa 12 h/session, khoảng 30 h GPU/tuần/tài khoản, `/kaggle/working` tối đa 20 GB. Nhóm có 6 tài khoản nên chạy song song được.
 
-**Máy Kaggle RTX Pro 6000 (Internet tắt):** attach `petalface-offline` + `petalface-data`. Cell `env_setup.setup` tự cài wheel, khôi phục cache pyiqa, link checkpoint và kiểm tra GPU có `sm_120` không. Nếu báo lỗi Python khác phiên bản: build lại PF90 trên image cùng phiên bản Python.
+**Không attach cùng lúc `petalface-data` và `petalface-data-adaface`:** notebook lấy dataset tìm thấy đầu tiên; `run_experiment.py` từ chối bản resize.
+
+**Máy Kaggle RTX Pro 6000 (Internet tắt):** attach `petalface-offline` + `petalface-data-adaface`. Cell `env_setup.setup` tự cài wheel, khôi phục cache pyiqa, link checkpoint và kiểm tra GPU có `sm_120` không. Nếu báo lỗi Python khác phiên bản: build lại PF90 trên image cùng phiên bản Python.
 
 ## 3. Danh sách run (`petalface/tools/experiments.py`)
 
@@ -78,7 +82,7 @@ Bảng file của từng người: README mục 7. Mỗi người bỏ comment v
 
 | Người | Việc |
 |---|---|
-| Thuý Quy | PF01: 5 run kiểm tra + C5 + C2. **Mốc:** `T1-REL-ARC` Rank-1 ≈ 75,72 ± 1. Nếu lệch: nghi trước tiên cách align TinyFace (`resize` hay `mtcnn`), rồi đến ngưỡng IQA. Báo cả nhóm trước khi chạy giai đoạn 2 |
+| Thuý Quy | PF01: 5 run kiểm tra + C5 + C2. **Mốc:** `T1-REL-ARC` Rank-1 ≈ 75,72 ± 1. Dữ liệu: `petalface-data-adaface` (bản resize cũ cho Rank-1 ~40). Nếu vẫn lệch: kiểm tra ngưỡng IQA. Báo cả nhóm trước khi chạy giai đoạn 2 |
 | Trọng Hoà | SN01 (Kaggle CPU) |
 | Như Quỳnh | SN03 sau khi có `scorenorm-sn01` |
 
