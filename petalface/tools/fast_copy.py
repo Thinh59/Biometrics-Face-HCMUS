@@ -8,6 +8,10 @@ TinyFace evaluation takes ~4 h). Copying once in parallel and reading from local
     python tools/fast_copy.py --src /kaggle/input/.../data --dst /kaggle/working/data_local --threads 64
 
 Files that already exist at the destination with the same size are skipped, so it can be re-run.
+
+Images under --placeholder (default tinyface/Testing_Set) are created as EMPTY files: the eval code
+(validation_lq/tinyface_helper.py, tools/bio_metrics.py) only lists their file names and reads the
+pixels from tinyface_aligned_112, so copying them would only double the copy time (~161k files).
 """
 import argparse
 import os
@@ -22,16 +26,27 @@ def main():
     ap.add_argument("--src", required=True)
     ap.add_argument("--dst", required=True)
     ap.add_argument("--threads", type=int, default=64)
+    ap.add_argument("--placeholder", nargs="*", default=["tinyface/Testing_Set"],
+                    help="sub-folders whose images are created empty (only their names are used)")
     a = ap.parse_args()
 
     t0 = time.time()
     jobs = []
+    n_empty = 0
     for d, _, files in os.walk(a.src):
-        out = os.path.join(a.dst, os.path.relpath(d, a.src))
+        rel = os.path.relpath(d, a.src).replace(os.sep, "/")
+        out = os.path.join(a.dst, rel)
         os.makedirs(out, exist_ok=True)
+        empty = any(rel == p or rel.startswith(p + "/") for p in a.placeholder)
         for f in files:
-            jobs.append((os.path.join(d, f), os.path.join(out, f)))
-    print(f"{len(jobs)} files listed in {time.time() - t0:.0f} s", flush=True)
+            if empty and f.lower().endswith((".jpg", ".jpeg", ".png", ".bmp")):
+                t = os.path.join(out, f)
+                if not os.path.exists(t):
+                    open(t, "wb").close()
+                n_empty += 1
+            else:
+                jobs.append((os.path.join(d, f), os.path.join(out, f)))
+    print(f"{len(jobs)} files to copy, {n_empty} name-only placeholders, listed in {time.time() - t0:.0f} s", flush=True)
 
     def copy(job):
         s, t = job
