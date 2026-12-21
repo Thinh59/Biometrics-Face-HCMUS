@@ -98,8 +98,11 @@ def m3(test_df, cohort_df, group="race", mode="gauss"):
     imp = _impostors(cohort_df)
     imp = imp[imp[f"probe_{group}"] == imp[f"bio_ref_{group}"]]
     out = test_df.copy()
+    pooled = np.sort(imp["score"].to_numpy())  # fallback for groups with < 2 cohort impostor pairs (std undefined -> NaN)
     for g, sub in imp.groupby(f"bio_ref_{group}"):
         s = np.sort(sub["score"].to_numpy())
+        if len(s) < 2:
+            s = pooled
         m = out[f"bio_ref_{group}"] == g
         if mode == "gauss":
             out.loc[m, "score"] = (out.loc[m, "score"] - s.mean()) / s.std(ddof=1)
