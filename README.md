@@ -40,7 +40,9 @@ Kho mã tái lập thực nghiệm cho Seminar 2 và Đồ án cuối kỳ. Mộ
 │   ├── tools/                 mã nhóm: download, prepare, IQA threshold, runner, collect, bio_metrics,
 │   │                          demo, SurvFace, env_setup (offline), P1-P3
 │   └── notebooks/             PF00 dữ liệu → PF01 đánh giá checkpoint → PF02 train + eval → PF03 tổng hợp + P3
-│                              → PF04 demo → PF05 QMUL-SurvFace; colab_molab/ (PF02 cho Colab, molab)
+│                              → PF04 demo → PF05 QMUL-SurvFace (Kaggle)
+│   ├── colab/                 PF02_colab.ipynb: PF02 trên Google Colab
+│   ├── molab/                 PF02_molab.py: PF02 trên molab, một file
 ├── tools/                     import_results.py (đưa kết quả Kaggle/molab vào results/), check_restore.py
 ├── results/                   kết quả đã chạy: chỉ số liệu + biểu đồ (xem results/README.md)
 └── docs/RUN_PLAN.md           ai chạy notebook nào, ở đâu, attach gì, bao lâu
@@ -76,7 +78,7 @@ Kết quả này **không thay thế** số của Bảng 2, 6 và được ghi r
 
 Chuẩn bị: `python petalface/tools/prepare_tinyface.py` (align + chia train/gallery/probe) và `python petalface/tools/compute_iqa_threshold.py` (ngưỡng t = μ + σ). Notebook `PF00b_adaface_aligned.ipynb` chuẩn bị bản dùng thật (TinyFace căn sẵn của AdaFace) và lưu `data/` thành Kaggle Dataset để cả nhóm dùng chung.
 
-**Chạy ở đâu:** Kaggle T4/CPU, riêng `petalface/notebooks/colab_molab/` chạy trên Colab/molab. Không dùng Kaggle RTX Pro 6000. Bảng đầy đủ: [petalface/notebooks/README.md](petalface/notebooks/README.md) và [docs/RUN_PLAN.md](docs/RUN_PLAN.md).
+**Chạy ở đâu:** Kaggle T4/CPU, riêng `petalface/colab/` chạy trên Google Colab, `petalface/molab/` chạy trên molab. Không dùng Kaggle RTX Pro 6000. Bảng đầy đủ: [petalface/notebooks/README.md](petalface/notebooks/README.md) và [docs/RUN_PLAN.md](docs/RUN_PLAN.md).
 
 ## 5. Lệnh chạy
 
@@ -128,7 +130,7 @@ python petalface/tools/eval_pairs.py --pairs DATA/survface/pairs.csv --runs RUNS
 
 | Thành viên | Mã nguồn phụ trách | Notebook | Run PETALface |
 |---|---|---|---|
-| Phan Huỳnh Châu Thịnh | `petalface/tools/`: `patch_petalface.py`, `mx_compat.py`, `experiments.py`, `run_experiment.py`, `env_setup.py` | PF02, PF90, `colab_molab/` | `T1-PETAL-*`, `T1-FFT-*`, `T1-PETAL-ARC12M`, seed `IMP-P1b-SIGMOID-ARC` (molab, Colab dự phòng) |
+| Phan Huỳnh Châu Thịnh | `petalface/tools/`: `patch_petalface.py`, `mx_compat.py`, `experiments.py`, `run_experiment.py`, `env_setup.py`, `prepare_data_adaface.py` | PF02, PF90, `petalface/molab/`, `petalface/colab/` | `T1-PETAL-*`, `T1-FFT-*`, `T1-PETAL-ARC12M`, seed `IMP-P1b-SIGMOID-ARC` (molab, Colab dự phòng) |
 | Nguyễn Trọng Hoà | `scorenorm/sn_extras/`: `metrics.py`, `fast.py`, `paper_numbers.py`, `patch_scorenorm.py` | SN01, SN02 | `T5-BRISQUE`, seed `T1-PETAL-ARC`, `T1-LORA-ARC` |
 | Nguyễn Gia Bảo | `scorenorm/sn_extras/core.py`, `petalface/tools/quality_score_norm.py`, `petalface/ours/` | SN04 (+ phần P3 trong PF03) | `OURS-PETAL-COS/ARC` (Kaggle T4×2) |
 | Lại Nguyễn Hồng Thanh | `petalface/tools/`: `petal_ext.py`, `infer_lib.py`, `demo_verify.py` | PF04 | `IMP-*` (Kaggle T4×2) |
