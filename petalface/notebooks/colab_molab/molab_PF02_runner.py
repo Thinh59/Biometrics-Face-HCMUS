@@ -6,7 +6,7 @@
 """
 PF02 on molab (marimo cloud notebook, Internet ON), with the OFFICIAL AdaFace-aligned TinyFace.
 
-Differs from molab_PF_runner.py (kept unchanged for the restore check): the data is built like notebook PF00b
+Replaces molab_PF_runner.py (no longer used): the data is built like notebook PF00b
 (tools/prepare_data_adaface.py, align_mode "adaface_official", which run_experiment.py requires), not with
 "--mode resize". Optional cache of that data in a PRIVATE Hugging Face dataset repo, so a new session restores
 it in minutes instead of rebuilding it (~30 min).
@@ -20,7 +20,10 @@ Environment variables / secrets (all optional):
   HF_DATA_REPO     e.g. <user>/petalface-data-private : the data tar is downloaded from / uploaded to it
   HF_RESULTS_REPO  e.g. <user>/petalface-runs-private : the results zip is uploaded to it
 Storage on molab may not survive the session: DOWNLOAD THE ZIP at the end.
-Open with:  marimo edit petalface/notebooks/molab_PF02_runner.py   (or upload the file to molab)
+molab rules (docs.marimo.io/guides/molab, checked 23/12/2026): GPU only for approved users; 12 h per session, idle
+sessions stop after 90 min; non-interactive jobs are not allowed. Notebooks are public (undiscoverable): never
+write a token in the code. Backup only, one run at a time, stay at the notebook; the main place is Colab.
+Open with:  marimo edit petalface/notebooks/colab_molab/molab_PF02_runner.py   (or upload the file to molab)
 """
 
 import marimo
@@ -54,6 +57,9 @@ def _(mo):
        Bộ nhớ molab có thể bị xoá sau session.
 
     Run dở (có `checkpoint_gpu_0.pt` trong `runs/<RUN>/`) được train tiếp khi bấm Start lại, nếu bộ nhớ còn.
+    **Luật molab:** GPU chỉ cấp cho tài khoản được duyệt, cấm chạy job không tương tác. Chỉ dùng dự phòng, chạy từng run.
+    Không ghi token vào code (notebook trên molab là công khai).
+
     Dữ liệu AdaFace chỉ dùng trong nhóm: repo HF phải để **private**.
     """)
     return
@@ -61,7 +67,7 @@ def _(mo):
 
 @app.cell
 def _(mo):
-    run_list = mo.ui.text_area(value="T1-PETAL-ARC12M\nIMP-P1b-SIGMOID-ARC@7\nIMP-P1b-SIGMOID-ARC@42",
+    run_list = mo.ui.text_area(value="T1-PETAL-ARC",
                                label="RUN_LIST (mỗi dòng một run)", rows=6)
     extra = mo.ui.text(value="", label="EXTRA args (vd: --epochs 1 để chạy thử)")
     cleanup = mo.ui.checkbox(value=True, label="--cleanup (chỉ giữ lora_only.pt)")
