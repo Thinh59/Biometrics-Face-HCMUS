@@ -36,7 +36,7 @@ Cập nhật 23/12 (bỏ Kaggle RTX, Châu Thịnh chuyển sang Colab). Code v�
 | **SN05** | **C3:** EER, DET theo nhóm, ngưỡng chọn trên nửa dev (3 cách chia) | Kaggle CPU | Bật | `scorenorm-sn01`, `scorenorm-sn02` | – | 10–20 ph |
 | PF00 | Tải + chuẩn bị TinyFace, `.bin`, ngưỡng IQA, smoke test 1 epoch | Kaggle **T4** | Bật | – | `petalface-data` | 30–60 ph |
 | **PF00b** | Tải TinyFace đã căn chính thức của AdaFace (test + train), kiểm tra với protocol, ngưỡng IQA, smoke test | Kaggle **T4** | Bật | – | `petalface-data-adaface` (private) | ~30 ph |
-| PF01 | Đánh giá checkpoint có sẵn + **C5** (test tương đương) + **C2** | Kaggle T4 | Bật | `petalface-data-adaface` | `petalface-runs-quy-pf01` | lần 1 chỉ `T1-REL-ARC` (~40 ph, mốc); lần 2 đủ 6 run (~3–3,5 h), dataset tạo từ output lần 2 |
+| PF01 | Đánh giá checkpoint có sẵn + **C5** (test tương đương) + **C2** | Kaggle T4 | Bật | `petalface-data-adaface` | `petalface-runs-quy-pf01` | ~1,5 h/run (đo 20–22/12): đủ 6 run ~9 h, một session. Dataset tạo từ output của lần chạy đủ 6 run |
 | PF02 | Train + eval theo `RUN_LIST` | Kaggle T4×2 | Bật | `petalface-data-adaface` | `petalface-runs-<tên>-<đợt>` | ~3 h/run + ~30 ph chép dữ liệu mỗi session, tối đa 3 run/session |
 | `colab_molab/colab_PF02_runner.ipynb` (Châu Thịnh) | PF02 trên Colab, `runs/` lưu trên Google Drive, bị ngắt thì Run all để chạy tiếp | Colab T4 | Bật | – (tự tạo dữ liệu) | `petalface-runs-thinh-1.zip` → Trọng Hoà upload | ~4–5 h/run (ước tính, chưa đo) |
 | `colab_molab/molab_PF02_runner.py` (Châu Thịnh, **dự phòng**) | như trên | molab, chỉ khi được cấp GPU; cấm job không tương tác | Bật | – (tự tạo dữ liệu) | zip `runs/…` | chưa đo |
