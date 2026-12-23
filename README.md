@@ -128,7 +128,7 @@ python petalface/tools/eval_pairs.py --pairs DATA/survface/pairs.csv --runs RUNS
 
 | Thành viên | Mã nguồn phụ trách | Notebook | Run PETALface |
 |---|---|---|---|
-| Phan Huỳnh Châu Thịnh | `petalface/tools/`: `patch_petalface.py`, `mx_compat.py`, `experiments.py`, `run_experiment.py`, `env_setup.py` | PF02, PF90, `colab_molab/` | `T1-PETAL-*`, `T1-FFT-*`, `T1-PETAL-ARC12M`, seed `IMP-P1b-SIGMOID-ARC` (Colab, molab dự phòng) |
+| Phan Huỳnh Châu Thịnh | `petalface/tools/`: `patch_petalface.py`, `mx_compat.py`, `experiments.py`, `run_experiment.py`, `env_setup.py` | PF02, PF90, `colab_molab/` | `T1-PETAL-*`, `T1-FFT-*`, `T1-PETAL-ARC12M`, seed `IMP-P1b-SIGMOID-ARC` (molab, Colab dự phòng) |
 | Nguyễn Trọng Hoà | `scorenorm/sn_extras/`: `metrics.py`, `fast.py`, `paper_numbers.py`, `patch_scorenorm.py` | SN01, SN02 | `T5-BRISQUE`, seed `T1-PETAL-ARC`, `T1-LORA-ARC` |
 | Nguyễn Gia Bảo | `scorenorm/sn_extras/core.py`, `petalface/tools/quality_score_norm.py`, `petalface/ours/` | SN04 (+ phần P3 trong PF03) | `OURS-PETAL-COS/ARC` (Kaggle T4×2) |
 | Lại Nguyễn Hồng Thanh | `petalface/tools/`: `petal_ext.py`, `infer_lib.py`, `demo_verify.py` | PF04 | `IMP-*` (Kaggle T4×2) |

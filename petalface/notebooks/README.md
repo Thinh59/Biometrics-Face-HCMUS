@@ -9,8 +9,8 @@
 | `notebooks/` | PF02 | Kaggle **T4 x2**, Internet ON | Trọng Hoà, Gia Bảo, Hồng Thanh, Như Quỳnh, Thuý Quy |
 | `notebooks/` | PF04 | Kaggle T4, Internet ON | Hồng Thanh |
 | `notebooks/` | PF05 | Kaggle T4, Internet ON | Như Quỳnh |
-| `notebooks/colab_molab/` | `colab_PF02_runner.ipynb` | Google Colab T4 | Châu Thịnh |
-| `notebooks/colab_molab/` | `molab_PF02_runner.py` | molab (dự phòng, cần được cấp GPU) | Châu Thịnh |
+| `notebooks/colab_molab/` | `colab_PF02_runner.ipynb` | Google Colab T4 (dự phòng) | Châu Thịnh |
+| `notebooks/colab_molab/` | `molab_PF02_runner.py` | molab RTX Pro 6000 (cần được cấp GPU) | Châu Thịnh |
 | `notebooks/` | PF00, PF90, `molab_PF_runner.py` | **ngừng dùng**, không cần chạy hay bỏ comment | – |
 
 ScoreNorm (`scorenorm/notebooks/`, SN00–SN05): Kaggle CPU, Internet ON, không thay đổi.

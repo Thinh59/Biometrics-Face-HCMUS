@@ -1,6 +1,6 @@
 # Kế hoạch chạy thực nghiệm – Nhóm 05
 
-Cập nhật 23/12 (bỏ Kaggle RTX, Châu Thịnh chuyển sang Colab). Code và notebook trong repo đã đủ cho toàn bộ kế hoạch. Mọi thời gian ghi cho PETALface là **ước tính**: sau run đầu tiên trên mỗi loại GPU, người chạy sửa lại số trong file này.
+Cập nhật 23/12 (bỏ Kaggle RTX, Châu Thịnh chuyển sang molab). Code và notebook trong repo đã đủ cho toàn bộ kế hoạch. Mọi thời gian ghi cho PETALface là **ước tính**: sau run đầu tiên trên mỗi loại GPU, người chạy sửa lại số trong file này.
 
 ## 1. Quy ước chung
 
@@ -14,7 +14,7 @@ Cập nhật 23/12 (bỏ Kaggle RTX, Châu Thịnh chuyển sang Colab). Code v�
   | `petalface-data` | PF00 | TinyFace đã chuẩn bị, 6 file `.bin`, `iqa_threshold.json` |
   | `petalface-data-adaface` | PF00b (Trọng Hoà chạy lại 23/12) | **Bản dùng thật:** TinyFace đã căn chính thức (AdaFace, xin qua form), 6 file `.bin`, `iqa_threshold.json`. `petalface-data` (PF00) chỉ giữ để so sánh |
   | `petalface-runs-<tên>-<đợt>` | PF01/PF02/molab | `runs/<RUN>/…` (metrics, log, `lora_only.pt`, đặc trưng TinyFace) |
-  | `petalface-runs-thinh-1` | Châu Thịnh (Colab) gửi zip, Trọng Hoà upload | `T1-PETAL-*`, `T1-PETAL-ARC12M`, `IMP-P1b-SIGMOID-ARC` seed 7, 42 |
+  | `petalface-runs-thinh-1` | Châu Thịnh (molab) gửi zip, Trọng Hoà upload | `T1-PETAL-*`, `T1-PETAL-ARC12M`, `IMP-P1b-SIGMOID-ARC` seed 7, 42 |
   | `petalface-runs-thinh-2` | Châu Thịnh gửi zip, Trọng Hoà upload | `T1-FFT-*`: chỉ số liệu của lần chạy 22/12 |
   | `survface-pairs` | PF05 (lần đầu) | QMUL-SurvFace đã chuẩn bị (**chỉ dùng cho nghiên cứu**, bắt buộc private) |
 
@@ -38,13 +38,13 @@ Cập nhật 23/12 (bỏ Kaggle RTX, Châu Thịnh chuyển sang Colab). Code v�
 | **PF00b** | Tải TinyFace đã căn chính thức của AdaFace (test + train), kiểm tra với protocol, ngưỡng IQA, smoke test | Kaggle **T4** | Bật | – | `petalface-data-adaface` (private) | ~30 ph |
 | PF01 | Đánh giá checkpoint có sẵn + **C5** (test tương đương) + **C2** | Kaggle T4 | Bật | `petalface-data-adaface` | `petalface-runs-quy-pf01` | ~1,5 h/run (đo 20–22/12): đủ 6 run ~9 h, một session. Dataset tạo từ output của lần chạy đủ 6 run |
 | PF02 | Train + eval theo `RUN_LIST` | Kaggle T4×2 | Bật | `petalface-data-adaface` | `petalface-runs-<tên>-<đợt>` | ~3 h/run + ~30 ph chép dữ liệu mỗi session, tối đa 3 run/session |
-| `colab_molab/colab_PF02_runner.ipynb` (Châu Thịnh) | PF02 trên Colab, `runs/` lưu trên Google Drive, bị ngắt thì Run all để chạy tiếp | Colab T4 | Bật | – (tự tạo dữ liệu) | `petalface-runs-thinh-1.zip` → Trọng Hoà upload | ~4–5 h/run (ước tính, chưa đo) |
-| `colab_molab/molab_PF02_runner.py` (Châu Thịnh, **dự phòng**) | như trên | molab, chỉ khi được cấp GPU; cấm job không tương tác | Bật | – (tự tạo dữ liệu) | zip `runs/…` | chưa đo |
+| `colab_molab/molab_PF02_runner.py` (Châu Thịnh) | PF02 trên molab, mỗi lần bấm chạy 1 run, kết quả lưu vào repo Hugging Face **private** | molab RTX Pro 6000 (cần được cấp GPU) | Bật | – (tự tạo dữ liệu) | `petalface-runs-thinh-1.zip` → Trọng Hoà upload | ~25 ph/run (đo trên RTX Kaggle 22/12), lần đầu thêm ~30 ph dữ liệu |
+| `colab_molab/colab_PF02_runner.ipynb` (Châu Thịnh, **dự phòng**) | như trên, `runs/` lưu trên Google Drive | Colab T4 | Bật | – (tự tạo dữ liệu) | như trên | ~4–5 h/run (ước tính, chưa đo) |
 | PF03 | Gom kết quả, bảng so với paper, sheet SEEDS, ROC/DET/CMC, phân tích α, P3 | Kaggle T4 | Bật | `petalface-data-adaface` + **mọi** `petalface-runs-*` | `petalface-results` | ~1 h |
 | **PF04** | **C4:** demo enroll → verify (genuine, impostor, ca sai, 1:N, làm mờ) | Kaggle T4 (hoặc CPU với `LIVE=False`) | Bật | `petalface-data-adaface`, runs có `T1-PETAL-ARC` và `T1-PRE-ARC` | – (lấy hình cho video) | ~10 ph |
 | **PF05** | Cross-dataset QMUL-SurvFace (thay BRIAR/IJB-S) | Kaggle T4 | Bật (lần đầu) | `petalface-data-adaface`, các runs (+ `survface-pairs` từ lần 2) | `survface-pairs` (lần đầu) | ~30 ph chuẩn bị + 3–6 ph/model |
 
-Giới hạn Kaggle: tối đa 12 h/session, khoảng 30 h GPU/tuần/tài khoản, `/kaggle/working` tối đa 20 GB. 5 bạn chạy song song trên Kaggle, Châu Thịnh dùng Colab.
+Giới hạn Kaggle: tối đa 12 h/session, khoảng 30 h GPU/tuần/tài khoản, `/kaggle/working` tối đa 20 GB. 5 bạn chạy song song trên Kaggle, Châu Thịnh dùng molab.
 
 **Không attach cùng lúc `petalface-data` và `petalface-data-adaface`:** notebook lấy dataset tìm thấy đầu tiên; `run_experiment.py` từ chối bản resize.
 
@@ -58,7 +58,7 @@ Giới hạn Kaggle: tối đa 12 h/session, khoảng 30 h GPU/tuần/tài kho�
 | 2 | `T1-PETAL-ARC12M`, `T3-ATT-MLP-FEAT`, `T3-ATT-MLP-PROJ-FEAT`, `T3-ATT-MLP-PROJ-RED-FEAT`, `T4-R2/R16/R64`, `T5-BRISQUE`, `IMP-P1c-CLIP`, `IMP-LR-4e-5`, `IMP-P1b-SIGMOID-ARC`, `OURS-PETAL-COS/ARC` | |
 | 3 | `T4-R4/R32/R128`, `IMP-P2-MEDIAN`, `T1-PRE-COS12M`, `XD-BRIAR-COS4M/12M` | Làm nếu còn quota |
 
-Tổng cộng khoảng 32 run train. Ước tính ~3 giờ T4×2 mỗi run, chia cho 5 tài khoản Kaggle và Colab của Châu Thịnh.
+Tổng cộng khoảng 32 run train. Ước tính ~3 giờ T4×2 mỗi run, chia cho 5 tài khoản Kaggle và molab của Châu Thịnh.
 
 ## 4. Ai chạy gì, khi nào
 
@@ -89,7 +89,7 @@ Bảng file của từng người: README mục 7. Mỗi người bỏ comment v
 
 | Người | Nền tảng | `RUN_LIST` / notebook |
 |---|---|---|
-| Châu Thịnh | Colab (molab dự phòng) | 4 run `T1-PETAL-*`, `T1-FFT-*` đã có số liệu (22/12). Chạy lại `T1-PETAL-ARC`, `T1-PETAL-COS` để có trọng số và đặc trưng cho PF03–PF05; không chạy lại FFT |
+| Châu Thịnh | molab (Colab dự phòng) | 4 run `T1-PETAL-*`, `T1-FFT-*` đã có số liệu (22/12). Chạy lại `T1-PETAL-ARC`, `T1-PETAL-COS` để có trọng số và đặc trưng cho PF03–PF05; không chạy lại FFT |
 | Như Quỳnh | Kaggle T4×2 | `T1-LORA-COS`, `T1-LORA-ARC`, `T3-ATT-FEAT` |
 | Hồng Thanh | Kaggle T4×2 | `IMP-P1a-UNIT`, `IMP-P1b-SIGMOID` |
 | Trọng Hoà | Kaggle CPU | SN02 |
@@ -101,7 +101,7 @@ Bảng file của từng người: README mục 7. Mỗi người bỏ comment v
 | Người | Nền tảng | Việc |
 |---|---|---|
 | Trọng Hoà | Kaggle T4×2 | `T1-PETAL-ARC@7`, `T1-PETAL-ARC@42`, `T1-LORA-ARC@7`, `T1-LORA-ARC@42`, `T5-BRISQUE` |
-| Châu Thịnh | Colab (molab dự phòng) | `T1-PETAL-ARC12M`, `IMP-P1b-SIGMOID-ARC@7`, `IMP-P1b-SIGMOID-ARC@42` |
+| Châu Thịnh | molab (Colab dự phòng) | `T1-PETAL-ARC12M`, `IMP-P1b-SIGMOID-ARC@7`, `IMP-P1b-SIGMOID-ARC@42` |
 | Thuý Quy | Kaggle T4×2 | `T4-R2`, `T4-R16`, `T4-R64` (+ `R4`, `R32`, `R128` nếu còn quota) |
 | Như Quỳnh | Kaggle T4×2 | `T3-ATT-MLP-FEAT`, `T3-ATT-MLP-PROJ-FEAT`, `T3-ATT-MLP-PROJ-RED-FEAT` |
 | Hồng Thanh | Kaggle T4×2 | `IMP-P1c-CLIP`, `IMP-P1b-SIGMOID-ARC`, `IMP-LR-4e-5`, `IMP-P2-MEDIAN`; sau đó **PF04** (demo cho video) |
