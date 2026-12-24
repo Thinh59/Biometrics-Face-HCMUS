@@ -103,7 +103,10 @@ def main():
     env = os.environ.copy()
     env.update({k: str(v) for k, v in cfg.get("env", {}).items()})
     env.setdefault("NUM_WORKERS", "4")
-    env["PYTHONPATH"] = repo + os.pathsep + env.get("PYTHONPATH", "")
+    # validation_lq holds tinyface_helper.py: with PYTHONSAFEPATH set, Python does not add the script folder itself
+    env["PYTHONPATH"] = os.pathsep.join(
+        [repo, os.path.join(repo, "validation_lq")] + [p for p in [env.get("PYTHONPATH")] if p])
+    env.pop("PYTHONSAFEPATH", None)
     if cfg.get("env", {}).get("PETAL_ALPHA_MODE") == "sigmoid" and sigma:
         env["PETAL_ALPHA_TAU"] = str(sigma)
     json.dump({"run": run_name, "base_run": args.run, "cfg": cfg, "threshold": thr, "sigma": sigma, "ngpu": ngpu},
@@ -160,6 +163,8 @@ def main():
     metrics = {"run": run_name, "base_run": args.run, "seed": cfg.get("seed"), "threshold": thr, "lora_rank": rank}
     if cfg.get("iqa"):
         env["PETAL_ALPHA_LOG"] = os.path.join(out_dir, "alpha_eval.csv")
+        if os.path.exists(env["PETAL_ALPHA_LOG"]) and not args.dry_run:
+            os.remove(env["PETAL_ALPHA_LOG"])      # the log is appended to: a repeated eval starts a new one
 
     cmd = [sys.executable, f"validation_lq/validate_tinyface{suffix}.py", "--data_root", args.data_root,
            "--batch_size", str(args.eval_batch)] + common + iqa_args
