@@ -22,6 +22,8 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
+import urllib.request
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -47,6 +49,36 @@ def stem(f):
 
 def images(root):
     return sorted(f for f in glob.glob(f"{root}/**/*", recursive=True) if f.lower().endswith(EXT))
+
+
+DRIVE_URL = "https://drive.usercontent.google.com/download?id={}&export=download&confirm=t"
+
+
+def fetch_drive(file_id, out, tries=3, wait=30, url=DRIVE_URL):
+    """Google Drive file -> out. gdown first; when it is refused ("too many users"), Drive's direct download address."""
+    part = out + ".part"
+    for k in range(tries):
+        for how in ("gdown", "direct"):
+            try:
+                if how == "gdown":
+                    import gdown
+                    gdown.download(id=file_id, output=part, quiet=False)
+                else:
+                    print("trying the direct Drive address ...", flush=True)
+                    with urllib.request.urlopen(url.format(file_id), timeout=60) as r, open(part, "wb") as f:
+                        shutil.copyfileobj(r, f, 1 << 20)
+                if os.path.exists(part) and (zipfile.is_zipfile(part) or tarfile.is_tarfile(part)):
+                    os.replace(part, out)
+                    print(f"downloaded {out} ({os.path.getsize(out) / 2**20:.0f} MB)", flush=True)
+                    return
+                print(f"[{how}] Drive sent a web page or a cut file, not the archive", flush=True)
+            except Exception as e:  # noqa: BLE001  (quota page, network): try the other way
+                print(f"[{how}] failed: {str(e).strip()[:200]}", flush=True)
+            if os.path.exists(part):
+                os.remove(part)
+        if k + 1 < tries:
+            time.sleep(wait)
+    raise SystemExit("Google Drive still refuses the AdaFace file: try again in a few hours, or put the archive at " + out)
 
 
 # --------------------------------------------------------------------------------------------
@@ -82,13 +114,12 @@ def build(data_root, weights, adaface_id, keep_temp=False):
         "--skip_test", "--skip_train"])
 
     # 2) official aligned set (AdaFace)
-    import gdown
     import scipy.io
     dl, off = f"{data_root}/_download", f"{data_root}/_adaface"
     os.makedirs(dl, exist_ok=True)
     arc = f"{dl}/adaface_tinyface.bin"
     if not (os.path.exists(arc) and os.path.getsize(arc) > 0):
-        gdown.download(id=adaface_id, output=arc, quiet=False)
+        fetch_drive(adaface_id, arc)
     if not os.path.isdir(off) or not os.listdir(off):
         os.makedirs(off, exist_ok=True)
         if zipfile.is_zipfile(arc):
