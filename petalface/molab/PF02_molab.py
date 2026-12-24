@@ -28,8 +28,8 @@ def _():
 
     # runs of each member (docs/RUN_PLAN.md); the zip is named petalface-runs-<name>.zip
     MEMBERS = {
-        "Châu Thịnh": ("thinh-1", ["T1-PETAL-ARC", "T1-PETAL-COS", "T1-PETAL-ARC12M", "IMP-P1b-SIGMOID-ARC@7",
-                                   "IMP-P1b-SIGMOID-ARC@42"]),
+        "Châu Thịnh - bước 4": ("thinh-3", ["T1-PETAL-ARC12M", "IMP-P1b-SIGMOID-ARC@7", "IMP-P1b-SIGMOID-ARC@42"]),
+        "Châu Thịnh - PETAL (xong 24/12)": ("thinh-1", ["T1-PETAL-ARC", "T1-PETAL-COS"]),
         "Như Quỳnh": ("quynh-molab", ["T1-LORA-COS", "T1-LORA-ARC", "T3-ATT-FEAT", "T3-ATT-MLP-FEAT",
                                       "T3-ATT-MLP-PROJ-FEAT", "T3-ATT-MLP-PROJ-RED-FEAT"]),
         "Hồng Thanh": ("thanh-molab", ["IMP-P1a-UNIT", "IMP-P1b-SIGMOID", "IMP-P1c-CLIP", "IMP-P1b-SIGMOID-ARC",
@@ -41,7 +41,7 @@ def _():
     }
     gh_token = mo.ui.text(kind="password", label="GitHub token (chỉ đọc repo nhóm)", full_width=True)
     hf_token = mo.ui.text(kind="password", label="Hugging Face token (quyền write)", full_width=True)
-    member = mo.ui.dropdown(list(MEMBERS), value="Châu Thịnh", label="Thành viên")
+    member = mo.ui.dropdown(list(MEMBERS), value="Châu Thịnh - bước 4", label="Thành viên")
     mo.vstack([mo.md("# PF02 trên molab\nBật GPU ở nút **notebook specs**, điền 2 token, chọn tên."),
                gh_token, hf_token, member])
     return MEMBERS, gh_token, hf_token, member, mo
@@ -49,12 +49,12 @@ def _():
 
 @app.cell
 def _(MEMBERS, member, mo):
-    TAG, _runs = MEMBERS[member.value]
-    run_name = mo.ui.dropdown(_runs, value=_runs[0], label="Run")
+    TAG, ITEMS = MEMBERS[member.value]
+    run_name = mo.ui.dropdown(ITEMS, value=ITEMS[0], label="Run")
     smoke = mo.ui.checkbox(value=True, label="Chạy thử 1 epoch (bỏ tick khi chạy thật)")
     start = mo.ui.run_button(label="Start")
     mo.vstack([run_name, smoke, start])
-    return TAG, run_name, smoke, start
+    return ITEMS, TAG, run_name, smoke, start
 
 
 @app.cell
@@ -215,10 +215,11 @@ def _():
             bad += [f"metrics.json has no {k}" for k in ("tinyface", "hq") if not m.get(k)]
         return bad
 
-    def make_zips(runs, work, tag):
-        """share = everything PF03/04/05 need (Kaggle dataset); small = tables and logs for tools/import_results.py"""
-        done = [r for r in sorted(os.listdir(runs)) if os.path.isdir(f"{runs}/{r}") and not problems(f"{runs}/{r}")]
-        share, small = f"{work}/petalface-runs-{tag}.zip", f"{work}/PF02_results_molab.zip"
+    def make_zips(runs, work, tag, folders):
+        """Finished runs of this tag only. share = everything PF03/04/05 need (Kaggle dataset);
+        small = tables and logs for tools/import_results.py"""
+        done = [r for r in folders if os.path.isdir(f"{runs}/{r}") and not problems(f"{runs}/{r}")]
+        share, small = f"{work}/petalface-runs-{tag}.zip", f"{work}/PF02_results_{tag}.zip"
         with zipfile.ZipFile(share, "w", zipfile.ZIP_STORED, allowZip64=True) as a, \
                 zipfile.ZipFile(small, "w", zipfile.ZIP_DEFLATED) as b:
             for r in done:
@@ -228,7 +229,7 @@ def _():
                         b.write(f"{runs}/{r}/{rel}", f"runs/{r}/{rel}")
         return share, small, done
 
-    def run_one(item, tag, is_smoke, gh, hf, work=WORK):
+    def run_one(item, items, tag, is_smoke, gh, hf, work=WORK):
         """One run from start to saved results. Returns the small results zip (None for a smoke test)."""
         data, weights = f"{work}/data", f"{work}/weights"
         runs = f"{work}/runs_smoke" if is_smoke else f"{work}/runs"
@@ -245,12 +246,12 @@ def _():
             raise RuntimeError(env["warning"])
 
         run, _, seed = item.partition("@")
-        folder = f"{run}-s{seed}" if seed else run
+        folder, folders = item.replace("@", "-s"), [x.replace("@", "-s") for x in items]
         dst = f"{runs}/{folder}"
         store = Store(hf)
         if not is_smoke:                           # finished runs of earlier sessions
             for f in sorted(store.files):
-                if f.startswith("runs/") and not os.path.exists(f"{work}/{f}"):
+                if f.startswith("runs/") and f.split("/")[1] in folders and not os.path.exists(f"{work}/{f}"):
                     store.get(f, work)
         if not is_smoke and os.path.isdir(dst) and not problems(dst):
             print("already done:", folder)
@@ -275,7 +276,7 @@ def _():
             shutil.rmtree(runs)
             print("SMOKE TEST OK: bỏ tick 'Chạy thử' rồi chạy thật")
             return None
-        share, small, done = make_zips(runs, work, tag)
+        share, small, done = make_zips(runs, work, tag, folders)
         store.put(share, os.path.basename(share))
         m = json.load(open(f"{dst}/metrics.json"))
         print(json.dumps({"run": folder, "tinyface": m["tinyface"], "hq": m["hq"]}, indent=1))
@@ -285,17 +286,17 @@ def _():
 
 
 @app.cell
-def _(TAG, gh_token, hf_token, mo, run_name, run_one, smoke, start):
+def _(ITEMS, TAG, gh_token, hf_token, mo, run_name, run_one, smoke, start):
     mo.stop(not start.value, mo.md("Bấm **Start** để chạy 1 run."))
-    small_zip = run_one(run_name.value, TAG, smoke.value, gh_token.value.strip(), hf_token.value.strip())
+    small_zip = run_one(run_name.value, ITEMS, TAG, smoke.value, gh_token.value.strip(), hf_token.value.strip())
     print("XONG")
     return (small_zip,)
 
 
 @app.cell
-def _(mo, small_zip):
+def _(TAG, mo, small_zip):
     mo.stop(not small_zip, mo.md("Chạy thử xong, chưa có kết quả thật để tải."))
-    mo.download(data=open(small_zip, "rb").read(), filename="PF02_results_molab.zip",
+    mo.download(data=open(small_zip, "rb").read(), filename=f"PF02_results_{TAG}.zip",
                 label="Tải kết quả gọn (zip) để import vào results/")
     return
 
