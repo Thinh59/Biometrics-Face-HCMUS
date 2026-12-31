@@ -58,13 +58,14 @@ Kho mã tái lập thực nghiệm cho Seminar 2 và Đồ án cuối kỳ. Mộ
 
 ## 4. Tải và chuẩn bị dữ liệu
 
-Kho này **không** chứa dữ liệu sinh trắc, đặc trưng hay trọng số mô hình. Mọi thứ được tải từ nguồn công khai:
+Kho này **không** chứa dữ liệu sinh trắc, đặc trưng hay trọng số mô hình. Dữ liệu được tải từ nguồn công khai, riêng bản TinyFace đã căn chỉnh phải xin qua biểu mẫu của AdaFace. Link nhận được đặt vào biến môi trường (hoặc Kaggle Secret) `ADAFACE_FILE_ID`, không ghi vào code:
 
 | Bài | Dữ liệu | Nguồn | Giấy phép / điều kiện | Lệnh / notebook |
 |---|---|---|---|---|
 | ScoreNorm | Protocol VGGFace2 / RFW + cohort BUPT | https://seafile.ifi.uzh.ch/f/c1623c5b26004f56b5ba/ | theo repo tác giả | `SN00_setup_download.ipynb` |
 | ScoreNorm | Đặc trưng E1–E5 trích sẵn | https://seafile.ifi.uzh.ch/d/46473c78a796425a8022/ | theo repo tác giả | như trên |
 | PETALface | TinyFace (169.403 ảnh LR, 5.139 danh tính; train 2.570 danh tính / 7.804 ảnh) | https://qmul-tinyface.github.io/ (Google Drive `1xTZc7lNmWN33ECO2AKH6FycGdiqIK7W0`) | nghiên cứu | `tools/download_assets.py`, `PF00` |
+| PETALface | TinyFace đã căn chỉnh sẵn của AdaFace | xin qua biểu mẫu của tác giả AdaFace: https://forms.gle/Mz1LNrQwn1Bwjvo86 | chỉ dùng cho nghiên cứu, không chia sẻ lại | `PF00b`, `tools/prepare_data_adaface.py` |
 | PETALface | 6 tập HQ `.bin`: LFW, CFP-FP, CFP-FF, CPLFW, AgeDB-30, CALFW | Google Drive, link trong README PETALface (`tools/download_assets.py`) | theo từng bộ | như trên |
 | PETALface | Checkpoint Swin-B WebFace4M/12M, bản fine-tune TinyFace và BRIAR | https://huggingface.co/kartiknarayan/PETALface | MIT | như trên |
 | **Thay thế** | **QMUL-SurvFace**: 463.507 ảnh / 15.573 danh tính, ảnh camera giám sát thật (~24×20 px), giao thức xác minh 1:1 | https://qmul-survface.github.io/ (Google Drive `13ch6BPaexlKt8gXB_I8aX7p1G3yPm2Bl`, 389 MB) | **chỉ dùng cho nghiên cứu**; dataset Kaggle phải private | `tools/prepare_survface.py`, `PF05` |

@@ -12,12 +12,15 @@ rebuilding it (~30 min).
 
 Same result as PF00b (layout of tools/prepare_tinyface.py, tinyface_stats.json with align_mode
 "adaface_official", which tools/run_experiment.py requires).
-The AdaFace archive comes from AdaFace's Google form: keep the data, the tar and the repo PRIVATE (group only).
+The AdaFace archive is not public: request it with AdaFace's Google form, https://forms.gle/Mz1LNrQwn1Bwjvo86, then
+pass the Drive file ID (or the whole link) you receive with --adaface_id or the env variable ADAFACE_FILE_ID.
+Never commit that link; keep the data and the tar PRIVATE (group only).
 """
 import argparse
 import glob
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -27,8 +30,8 @@ import urllib.request
 import zipfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-# same link as notebook PF00b (AdaFace form, group only); override with --adaface_id or env ADAFACE_FILE_ID
-ADAFACE_FILE_ID = os.environ.get("ADAFACE_FILE_ID", "1W1VAE7lI4csKAwBXr8SyZ47G6JU5u0yu")
+ADAFACE_FORM = "https://forms.gle/Mz1LNrQwn1Bwjvo86"  # request form of the AdaFace authors
+ADAFACE_FILE_ID = os.environ.get("ADAFACE_FILE_ID", "")  # Drive file ID or link received from the form, never committed
 EXT = (".jpg", ".jpeg", ".png")
 SPLITS = ("Probe", "Gallery_Match", "Gallery_Distractor")
 TEMP_DIRS = ("_download", "_raw_tinyface", "_adaface")
@@ -103,7 +106,17 @@ def check(data_root, quiet=False):
     return problems
 
 
+def drive_id(link):
+    """Drive file ID from an ID or a full share link."""
+    m = re.search(r"(?:/d/|[?&]id=)([\w-]+)", link)
+    return m.group(1) if m else link.strip()
+
+
 def build(data_root, weights, adaface_id, keep_temp=False):
+    arc = f"{data_root}/_download/adaface_tinyface.bin"
+    if not adaface_id and not (os.path.exists(arc) and os.path.getsize(arc) > 0):
+        raise SystemExit(f"The aligned TinyFace needs a request: fill in {ADAFACE_FORM}, then pass the Drive link you "
+                         f"receive with --adaface_id or env ADAFACE_FILE_ID (or put the archive at {arc})")
     os.makedirs(data_root, exist_ok=True)
     py = sys.executable
     # 1) raw TinyFace (protocol .mat + MTCNN fallback for the train set) + the 6 HQ .bin files.
@@ -117,9 +130,8 @@ def build(data_root, weights, adaface_id, keep_temp=False):
     import scipy.io
     dl, off = f"{data_root}/_download", f"{data_root}/_adaface"
     os.makedirs(dl, exist_ok=True)
-    arc = f"{dl}/adaface_tinyface.bin"
     if not (os.path.exists(arc) and os.path.getsize(arc) > 0):
-        fetch_drive(adaface_id, arc)
+        fetch_drive(drive_id(adaface_id), arc)
     if not os.path.isdir(off) or not os.listdir(off):
         os.makedirs(off, exist_ok=True)
         if zipfile.is_zipfile(arc):
